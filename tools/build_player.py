@@ -41,8 +41,10 @@ data = dict(title=s['title'], composer=s['composer'], meter=s['meter'], tempo=s[
             parts=[dict(id=k, **v) for k, v in s['parts'].items()], measures=meas,
             dynamics={p: [x for x in v if x['mark'] != 'legato'] for p, v in s['dynamics'].items()},
             sections=s['sections'], spots=s['spots'], key=re.sub(r'\W+', '-', d.name))
+clips = json.loads((d / 'piano.json').read_text())   # medium strength first: enough to start playing
+piano = '\n'.join('<script>duetClips(%s)</script>' % json.dumps([c for c in clips if c['l'] == l], separators=(',', ':')) for l in (1, 2, 0, 3))
 page = (root / 'player/template.html').read_text()
-for k, v in (('%%PIANO%%', (d / 'piano.json').read_text()), ('%%TITLE%%', s['title']), ('%%SVG%%', svg), ('%%DATA%%', json.dumps(data, separators=(',', ':')).replace('</', '<\\/'))):
+for k, v in (('%%PIANO%%', piano), ('%%TITLE%%', s['title']), ('%%SVG%%', svg), ('%%DATA%%', json.dumps(data, separators=(',', ':')).replace('</', '<\\/'))):
     assert page.count(k) >= 1, k
     page = page.replace(k, v)
 out.parent.mkdir(parents=True, exist_ok=True); out.write_text(page)

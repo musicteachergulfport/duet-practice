@@ -92,7 +92,6 @@ input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#d5d
 </div>
 <div class="start" id="start"><div><h1 id="st"></h1><p id="ss"></p></div><div><p class="q">Which part are you playing?</p><div class="pick" id="pick"></div></div><p>You can switch at any time. <span id="load">Loading the piano…</span></p><p class="cr">Piano: Salamander Grand by Alexander Holm, recorded from a Yamaha C5, shortened for this page. License: <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p></div>
 <div id="raw" style="position:absolute;left:0;top:0;width:2000px;height:100px;overflow:hidden;opacity:0;pointer-events:none">%%SVG%%</div>
-<script type="application/json" id="piano">%%PIANO%%</script>
 <script type="application/json" id="data">%%DATA%%</script>
 <script>
 {
@@ -126,13 +125,18 @@ EV.sort((a,b)=>a.t-b.t);
 
 /* ---------- sound: recorded grand piano, four playing strengths ---------- */
 let ac,out,busP,busC,ready=false;const clips={},HI=[.5,.72,.9,9]; // upper dynamic level for each strength
-const loading=(async()=>{const el=$('piano'),list=JSON.parse(el.textContent);el.remove();const dc=new OfflineAudioContext(2,1,48000);let i=0;
- const work=async()=>{while(i<list.length){const c=list[i++],s=atob(c.d),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k);c.d=null;
-  const b=await new Promise((y,n)=>{const q=dc.decodeAudioData(u.buffer,y,n);q&&q.catch&&q.catch(n)}),x=b.getChannelData(0);
-  let k=0;while(k<9600&&Math.abs(x[k])<.012)k++; // skip the silence MP3 decoders add
-  clips[c.r+'/'+c.l]={b,g:c.g,at:Math.max(0,k/b.sampleRate-.003)}}};
- await Promise.all([work(),work(),work()]);ready=true;$('load')?.remove();if(S.me)ui()})();
-loading.catch(e=>{console.error(e);const l=$('load');if(l)l.textContent='The piano sound could not load. Close the page and open it again.'});
+/* The recordings come last in the page, one strength per script. Playing can start after the first; the others fill in as they arrive. */
+const dc=new OfflineAudioContext(2,1,48000);let chain=Promise.resolve();
+const decode=async c=>{const s=atob(c.d),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k);
+ const b=await new Promise((y,n)=>{const q=dc.decodeAudioData(u.buffer,y,n);q&&q.catch&&q.catch(n)}),x=b.getChannelData(0);
+ let k=0;while(k<9600&&Math.abs(x[k])<.012)k++; // skip the silence MP3 decoders add
+ clips[c.r+'/'+c.l]={b,g:c.g,at:Math.max(0,k/b.sampleRate-.003)}};
+const failed=e=>{console.error(e);const l=$('load');if(l)l.textContent='The piano sound could not load. Close the page and open it again.'};
+window.duetClips=list=>{chain=chain.then(async()=>{let i=0;const work=async()=>{while(i<list.length)await decode(list[i++])};await Promise.all([work(),work(),work()]);if(!ready){ready=true;$('load')?.remove();ui()}});chain.catch(failed)};
+const loading=new Promise(y=>document.addEventListener('DOMContentLoaded',()=>y())).then(()=>chain).then(()=>{if(!ready)throw Error('no recordings');duet.complete=true;
+ if((location.protocol=='https:'||location.hostname=='localhost')&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})});
+loading.catch(failed);
+const clip=(r,l)=>{for(const q of[l,l-1,l+1,l-2,l+2,l-3,l+3])if(clips[r+'/'+q])return clips[r+'/'+q]};
 function graph(ctx){ // parts and click -> gentle limiter -> speakers, plus a small recital room
  const lim=ctx.createDynamicsCompressor();lim.threshold.value=-7;lim.knee.value=6;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.18;const post=ctx.createGain();post.gain.value=.72;lim.connect(post);post.connect(ctx.destination);
  const o=ctx.createGain();o.gain.value=.34;o.connect(lim);const bp={};P.forEach(p=>{bp[p.id]=ctx.createGain();bp[p.id].connect(o)});const bc=ctx.createGain();bc.connect(lim);
@@ -149,7 +153,7 @@ function gains(){if(!ac||!S.me)return;const t=ac.currentTime,o=other(S.me).id;
  busP[o].gain.setTargetAtTime(S.hear=='mine'?0:curveV(S.vVirtual),t,.015);busP[S.me].gain.setTargetAtTime(S.hear=='other'?0:curveV(S.vGuide),t,.015);busC.gain.setTargetAtTime(curveV(S.vClick)*.8,t,.015)}
 const live=new Set(),log=[],sounding={};
 function note(m,when,dur,v,p,c=ac,bus=busP[p]){if(c==ac){log.push(['n',when,m,p,v]);if(log.length>9000)log.splice(0,4000)}
- v=clamp(v,.2,1);const r=[m,m-1,m+1].find(x=>x%3==0),k=clips[r+'/'+HI.findIndex(h=>v<h)];if(!k)return;
+ v=clamp(v,.2,1);const r=[m,m-1,m+1].find(x=>x%3==0),k=clip(r,HI.findIndex(h=>v<h));if(!k)return;
  const s=c.createBufferSource(),g=c.createGain();s.buffer=k.b;s.playbackRate.value=2**((m-r)/12);
  const a=10**((k.g+(v-1)*27-3)/20),rel=m<48?.085:m<72?.06:.075; // dampers take longer on bass strings
  const id=p+m,old=sounding[id];if(old&&old.end>when)old.g.gain.setTargetAtTime(0,when,.02);
@@ -284,7 +288,8 @@ addEventListener('keydown',e=>{if(e.code=='Space'&&S.me&&e.target.tagName!='BUTT
 layout();ui();if(S.loop)seek(lo());
 /* offline render of any passage, for checking the sound */
 const render=async(a,b,bpm,only)=>{await loading;const spq=60/bpm/BEAT,c=new OfflineAudioContext(2,Math.ceil(((b-a+1)*LEN*spq+2.5)*48000),48000),g=graph(c);EV.filter(e=>e.t>=(a-1)*LEN&&e.t<b*LEN&&(!only||e.p==only)).forEach(e=>perform(e,.1+(e.t-(a-1)*LEN)*spq,spq,(m,w,d,v,p)=>note(m,w,d,v,p,c,g.bp[p])));return c.startRendering()};
-window.duet={render,clips,loading,S,T,G,EV,log,level,xAt,D};
-if((location.protocol=='https:'||location.hostname=='localhost')&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.duet={playable:()=>ready,render,clips,loading,S,T,G,EV,log,level,xAt,D};
 }
-</script></body></html>
+</script>
+%%PIANO%%
+</body></html>
