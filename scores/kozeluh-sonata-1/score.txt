@@ -1,0 +1,739 @@
+# Transcription. Format is documented in docs/FORMAT.md.
+title: Sonata No. 1, Allegro
+composer: Leopold Koželuh (1747-1818)
+meter: 4/4
+measures: 126
+tempo: 120
+staff P1: Primo RH, treble
+staff P2: Primo LH, treble
+staff S1: Secondo RH, bass
+staff S2: Secondo LH, bass
+part P: Primo = P1 P2
+part S: Secondo = S1 S2
+player P: Prue
+player S: John
+# first measure of every printed system, pages separated by |
+section: 1-8 Theme, soft
+section: 9-16 Theme, loud
+section: 17-26 Bridge to G
+section: 27-32 Lead-back 1
+section: 33-40 Theme returns
+section: 41-48 A minor, first half
+section: 49-56 A minor, second half
+section: 57-68 Way back to C
+section: 69-76 Theme, soft (2)
+section: 77-84 Theme, loud (2)
+section: 85-94 Bridge to G (2)
+section: 95-100 Lead-back 2
+section: 101-108 Last theme
+section: 109-118 Coda, first half
+section: 119-126 Coda, ending
+spot: 25-26 Bracketed in pencil
+systems: 1 6 11 | 16 21 26 | 31 36 41 | 46 51 56 | 61 67 73 | 78 83 88 | 93 98 103 | 108 114 120
+
+=1
+P1 qC5'*4
+P2 qE4G4'*4
+S1 e[E3 C4 G3 C4]*2
+S2 qC3 qr qC2 qr
+DP p@1
+DS p@1 legato@1
+=2
+P1 hD5 e[G5( F5 E5 D5]
+P2 hD4G4 hr
+S1 e[F3 B3 G3 B3]*2
+S2 qG2 qr qG1 qr
+=3
+P1 qC5)' qC5' qC5' qE5'
+P2 qE4G4'*4
+S1 e[E3 C4 G3 C4]*2
+S2 qC2 qr qC2 qC2
+=4
+P1 hD5 e[C5( B4 A4 G4]
+P2 hF4G4 qD4G4 qr
+S1 e[D3 B3 G3 B3]*2
+S2 hG2 hF2
+=5
+P1 qC5)' qC5' qC6' qC6'
+P2 qE4G4'*4
+S1 e[C3 C4 G3 C4] e[E3 C4 G3 C4]
+S2 hE2 hC2
+=6
+P1 hA5 e[G5( F5 E5 D5]
+P2 hF4 qA4( qF4
+S1 e[F3 C4 A3 C4] e[F3 D4 A3 D4]
+S2 hF2 qF2' qF2'
+=7
+P1 qC5)' qC5' e[B4( C5 D5 B4]
+P2 qG4)' qG4'*3
+S1 e[E3 C4 G3 C4] e[F3 D4 G3 D4]
+S2 qG2'*4
+=8
+P1 qC5) qr hr
+P2 qE4 qr hr
+S1 qC4 qr hr
+S2 e[C3( C2 D2 E2] e[F2 G2 A2 B2]
+=9
+P1 qC5'*4
+P2 qE4G4'*4
+S1 e[E3 C4 G3 C4]*2
+S2 hC3) qC2' qC3'
+DP f@1
+DS f@1
+=10
+P1 hD5 e[G5( F5 E5 D5]
+P2 hD4G4 hr
+S1 e[F3 B3 G3 B3]*2
+S2 hG2 qG1' qG2'
+=11
+P1 qC5)' qC5' qC5' qE5'
+P2 qE4G4'*4
+S1 e[E3 C4 G3 C4]*2
+S2 qC2'*4
+=12
+P1 hD5 e[C5( B4 A4 G4]
+P2 hF4G4 qD4G4 qr
+S1 e[D3 B3 G3 B3]*2
+S2 hG2 hF2
+=13
+P1 qC5)' qC5' qC6' qC6'
+P2 qE4G4'*4
+S1 e[C3 C4 G3 C4] e[E3 C4 G3 C4]
+S2 hE2 hC2
+=14
+P1 hA5 e[G5( F5 E5 D5]
+P2 hF4 qA4( qF4
+S1 e[F3 C4 A3 C4] e[F3 D4 A3 D4]
+S2 hF2 qF2' qF2'
+=15
+P1 qC5)' qC5' e[B4( C5 D5 B4]
+P2 qG4)' qG4'*3
+S1 e[E3 C4 G3 C4] e[F3 D4 G3 D4]
+S2 qG2'*4
+=16
+P1 qC5) qr qr e[C5( E5]
+P2 qE4 qr hr
+S1 qE3C4 qr hr
+S2 e[C2( E2 G2 C3] qC2) qr
+DP p@4
+=17
+P1 qD5)' qG4' qG4' e[C5( E5]
+P2 qG4' qr hr
+S1 e[B3F4 G3 B3F4 G3] e[B3F4 G3 C4E4 G3]
+S2 wG1G2
+DS p@1
+=18
+P1 qD5)' qG4' qG4' e[C5( E5]
+P2 qG4' qr hr
+S1 e[B3F4 G3 B3F4 G3] e[B3F4 G3 C4E4 G3]
+S2 wG1G2
+=19
+P1 qD5)' qD5' qE5' qE5'
+P2 qG4'*4
+S1 e[B3F4 G3 B3F4 G3] e[C4E4 G3 C4E4 G3]
+S2 qG2'*4
+DP <@2:5
+DS <@2:5
+=20
+P1 h.F5 e[D5( F5]
+P2 h.G4 qr
+S1 h.G3B3D4 qr
+S2 h.G2 qr
+DP f@4
+=21
+P1 qE5)' qE5' qF#5' qF#5'
+P2 qG4' qG4' qA4' qA4'
+S1 qC4E4' qC4E4' qC4D4' qC4D4'
+S2 qC3' qC3' qA2' qA2'
+DS f@1
+=22
+P1 e[G5( A5 B5 C6] e[D6 B5 A5 G5]
+P2 eB4 er qr hr
+S1 eB3D4 er qr hr
+S2 eG2 er qr hr
+=23
+P1 e[F#5 E5 D5 C5] e[B4 A4 G4 F#4]
+P2 R
+S1 hE3A3 qF#3A3 qA3C4
+S2 hC3 qD3 qD#3
+=24
+P1 e[G4 A4 B4 C5] e[D5 E5 F#5 G5]
+P2 R
+S1 eG3B3 er qr hr
+S2 eE3 er qr hr
+=25
+P1 e[F#5 E5 D5 C5] e[B4 A4 G4 F#4]
+P2 qC5( qE4)' qD4' qD4'
+S1 qE3A3' qE3A3' qG3B3' qA3C4'
+S2 qC3' qA2' qD3' qD2'
+=26
+P1 qG4)_ qr qr e[G4( A4]
+P2 qD4_ qr hr
+S1 qG3B3 qr hr
+S2 qG2( qG1)' qG1' qr
+DP p@4
+=27
+P1 qB4) qr qr e[B4( C5]
+P2 R
+S1 hr qr e[G3( A3]
+S2 qr qG1G2 qG1G2 qr
+DS p@2
+=28
+P1 qD5) qr qr e[D5( E5]
+P2 R
+S1 qB3) qr qr e[B3( C4]
+S2 qr qG1G2 qG1G2 qr
+DP cresc@4
+DS cresc@4
+=29
+P1 qF5) qr qr e[F5( E5]
+P2 R
+S1 qD4) qr qr clef:treble e[D4( C#4]
+S2 qr qG1G2 qG1G2 qr
+=30
+P1 qF5)' e[F5( E5] qF5)' e[F5( E5]
+P2 R
+S1 qD4)' e[D4( C#4] qD4)' e[D4( C#4]
+S2 qG1G2 qr qG1G2 qr
+DP f@4
+DS f@4
+=31
+P1 e[F5 A5 F5 E5] e[D5 F5 D5 C5]
+P2 R
+S1 q.D4 eE4 e[F4 A4 F4 E4]
+S2 qG1G2 qr hr
+=32
+P1 e[B4 D5 B4 A4] e[G4 A4 B4 G4]
+P2 R
+S1 e[D4 F4 D4 C4] clef:bass e[B3 A3 G3 F3]
+S2 R
+DP >@2:5
+DS >@2.5:5
+=33
+P1 qC5)' qC5'*3
+P2 qE4G4'*4
+S1 e[E3) C4 G3 C4] e[E3 C4 G3 C4]
+S2 qC3 qr qC2 qr
+DP p@1
+DS p@1
+=34
+P1 hD5 e[G5( F5 E5 D5]
+P2 hD4G4 hr
+S1 e[F3 B3 G3 B3]*2
+S2 qG2 qr qG1 qr
+=35
+P1 qC5)' qC5' qC5' qE5'
+P2 qE4G4'*4
+S1 e[E3 C4 G3 C4]*2
+S2 qC2 qr qC2 qC2
+=36
+P1 hD5 e[C5( B4 A4 G4]
+P2 hF4G4 qD4G4 qr
+S1 e[D3 B3 G3 B3]*2
+S2 hG2 hF2
+=37
+P1 qC5)' qC5' qC6' qC6'
+P2 qE4G4'*4
+S1 e[C3 C4 G3 C4] e[E3 C4 G3 C4]
+S2 hE2 hC2
+=38
+P1 hA5 e[G5( F5 E5 D5]
+P2 hF4 qA4( qF4
+S1 e[F3 C4 A3 C4] e[F3 D4 A3 D4]
+S2 hF2 qF2' qF2'
+=39
+P1 qC5)' qC5' e[B4( C5 D5 B4]
+P2 qG4)' qG4'*3
+S1 e[E3 C4 G3 C4] e[F3 D4 G3 D4]
+S2 qG2'*4
+=40
+P1 qC5) qr qr qE5(
+P2 qE4 qr hr
+S1 qC4 qr hr
+S2 e[C2( E2 G2 C3] qC2) qr
+DP mf@4
+=41
+P1 qA4)' qA4' qA4' qA5'
+P2 hr qr qF5(
+S1 qA3' qB3' qC4' qD4'
+S2 qA2' qB2' qC3' qD3'
+DS mf@1
+=42
+P1 hA5(> qG#5)' qF5'
+P2 qB4)'> qB4' qB4' qr
+S1 qE4' qF4' qE4' qD4'
+S2 qE3' qF3' qE3' qD3'
+=43
+P1 qE5' qD5' qC5' qB4'
+P2 qr qE4'*3
+S1 qC4' qB3' qA3' qG#3'
+S2 qC3' qB2' qA2' qG#2'
+=44
+P1 e[D5( C5 B4 C5] qA4) qE5(
+P2 qE4 qr hr
+S1 qA3 qr hr
+S2 qA2( qA1)' qA2 qr
+DP p@4
+=45
+P1 qA4)' qA4' qA4' qA5(
+P2 hr qr qC5(
+S1 hr qr qA2(
+S2 hr qr qA1(
+DP f@4
+DS f@4
+=46
+P1 qF5)'> qF5' qF5' qD5'
+P2 qA4)'> qA4' qA4' qF4'
+S1 qD3)' qD3'*3
+S2 qD2)' qD2'*3
+=47
+P1 qB4' s[C5( B4 A4 B4] qC5 qA4
+P2 qF4'*3 qF#4'
+S1 qD3'*3 qD#3'
+S2 qD2'*3 qD#2'
+=48
+P1 qG#4)' qB4' qE4 qr
+P2 qE4' qr hr
+S1 qE3' qE3' qr clef:treble qE4(
+S2 qE2' qr qE2' qr
+DS p@4
+=49
+P1 hr qr qF5(
+P2 R
+S1 qA3)' qA3' qA3' qA4'
+S2 qA2' qB2' qC3' qD3'
+DP p@4
+=50
+P1 qB4)'> qB4' qB4' qB5(
+P2 hr qr qD5(
+S1 hA4(> qG#4)' qF4'
+S2 qE3' qF3' qE3' qD3'
+=51
+P1 qC6)'> qD6' qE6' qE6'
+P2 qE5)'> qE5'*3
+S1 qE4' qD4' qC4' qB3'
+S2 qC3' qB2' qA2' qG#2'
+=52
+P1 qE6' qE6' qE6 qr
+P2 qE5' qE5' qE5 qr
+S1 e[D4( C4 B3 C4] qA3) qE4(
+S2 qA2( qA1)' qA2 qr
+=53
+P1 hr qr qA5(
+P2 hr qr qA4
+S1 qA3)' qA3' qA3' qC4(
+S2 hr qr qA2(
+DP f@4
+DS f@4
+=54
+P1 qF5)'> qF5' qF5' qD5(
+P2 qA4'*4
+S1 qA3D4)' qA3D4'*3
+S2 qD3)' qD3' qD3' qF3'
+=55
+P1 qC5)' qB4' qA4' qG#4'
+P2 qE4'*4
+S1 qA3( qD4)' qC4' qB3'
+S2 hE3 hE2
+=56
+P1 qA4 qr qr qE5(
+P2 qE4 qr hr
+S1 qC4 qr hr
+S2 qA2( qA1)' qA1' qr
+DP p@4
+=57
+P1 qC#5)' qA4' qA4' qA5(
+P2 qr qG4' qG4' qr
+S1 clef:bass qr qC#4E4' qC#4E4' qr
+S2 qr qA3' qA3' qr
+DP f@4
+DS p@2
+=58
+P1 qF5)' qD5' qD5' qr
+P2 qr qA4' qA4' qr
+S1 qr qD4F4' qD4F4' qD4(
+S2 qr qD2D3' qD2D3' qr
+DS f@2 p@4
+=59
+P1 hr qr qF5G5B5'
+P2 hr qr qD5'
+S1 qB3)' qG3' qG3' qB3G4(
+S2 qr qD3F3' qD3F3' qG2D3(
+DP f@4
+DS f@4
+=60
+P1 qE5G5C6> qr qr qC5(
+P2 qC5> qr hr
+S1 qE4)'> qE3C4' qE3C4 qr
+S2 qC3E3)'> qC2C3' qC2C3 qr
+DP p@4
+=61
+P1 qB4)' qG4' qG4' qC5(
+P2 qr qD4F4' qD4F4' qr
+S1 qr qB3' qB3' qr
+S2 qr qG3' qG3' qr
+DS p@2
+=62
+P1 qB4)' qG4' qG4' qC5(
+P2 qr qD4F4' qD4F4' qr
+S1 qr qB3' qB3' qr
+S2 qr qG3' qG3' qr
+=63
+P1 qB4)' qC5' qD5' qE5'
+P2 qG4' qG4' qB4' qC5'
+S1 qD4F4' qC4E4' qB3D4' qA3C4'
+S2 qG2'*4
+=64
+P1 h.F5_ qE5(
+P2 h.D5_ qG4(
+S1 h.G3B3_ qG3C#4(
+S2 h.G2_ qG2(
+DP <@4:66@1
+DS <@4:66@1
+=65
+P1 qF5 qE5 qF5 qE5
+P2 qG4*4
+S1 qG3D4 qG3C#4 qG3D4 qG3C#4
+S2 qG2*4
+=66
+P1 h.F5) e[A5( F5]
+P2 h.G4) qr
+S1 h.G3D4) qr
+S2 h.G2) qr
+DP f@1
+DS f@1
+=67
+P1 e[E5 D5 F5 D5] e[C5 B4 D5 B4]
+P2 R
+S1 R
+S2 R
+=68
+P1 e[A4 G4 F#4 G4] e[F#4 G4 A4 B4]
+P2 R
+S1 R
+S2 R
+DP >@2:5
+=69
+P1 qC5)' qC5'*3
+P2 qE4G4'*4
+S1 e[E3 C4 G3 C4]*2
+S2 qC3 qr qC2 qr
+DP p@1
+DS p@1
+=70
+P1 hD5 e[G5( F5 E5 D5]
+P2 hD4G4 hr
+S1 e[F3 B3 G3 B3]*2
+S2 qG2 qr qG1 qr
+=71
+P1 qC5)' qC5' qC5' qE5'
+P2 qE4G4'*4
+S1 e[E3 C4 G3 C4]*2
+S2 qC2 qr qC2 qC2
+=72
+P1 hD5 e[C5( B4 A4 G4]
+P2 hF4G4 qD4G4 qr
+S1 e[D3 B3 G3 B3]*2
+S2 hG2 hF2
+=73
+P1 qC5)' qC5' qC6' qC6'
+P2 qE4G4'*4
+S1 e[C3 C4 G3 C4] e[E3 C4 G3 C4]
+S2 hE2 hC2
+=74
+P1 hA5 e[G5( F5 E5 D5]
+P2 hF4 qA4' qA4'
+S1 e[F3 C4 A3 C4] e[F3 D4 A3 D4]
+S2 hF2 qF2' qF2'
+=75
+P1 qC5)' qC5' e[B4( C5 D5 B4]
+P2 qG4'*4
+S1 e[E3 C4 G3 C4] e[F3 D4 G3 D4]
+S2 qG2'*4
+=76
+P1 qC5) qr hr
+P2 qG4 qr hr
+S1 qE3C4 qr hr
+S2 e[C3( C2 D2 E2] e[F2 G2 A2 B2]
+=77
+P1 qC5'*4
+P2 qE4G4'*4
+S1 e[E3 C4 G3 C4]*2
+S2 hC3) qC2' qC3'
+DP f@1
+DS f@1
+=78
+P1 hD5 e[G5( F5 E5 D5]
+P2 hD4G4 hr
+S1 e[F3 B3 G3 B3]*2
+S2 hG2 qG1' qG2'
+=79
+P1 qC5)' qC5' qC5' qE5'
+P2 qE4G4'*4
+S1 e[E3 C4 G3 C4]*2
+S2 qC2'*4
+=80
+P1 hD5 e[C5( B4 A4 G4]
+P2 hF4G4 hD4G4
+S1 e[D3 B3 G3 B3]*2
+S2 hG2 hF2
+=81
+P1 qC5)' qC5' qC6' qC6'
+P2 qE4G4'*4
+S1 e[C3 C4 G3 C4] e[E3 C4 G3 C4]
+S2 hE2 hC2
+=82
+P1 hA5 e[G5( F5 E5 D5]
+P2 hF4 qA4' qA4'
+S1 e[F3 C4 A3 C4] e[F3 D4 A3 D4]
+S2 hF2 qF2' qF2'
+=83
+P1 qC5)' qC5' e[B4( C5 D5 B4]
+P2 qG4'*4
+S1 e[E3 C4 G3 C4] e[F3 D4 G3 D4]
+S2 qG2'*4
+=84
+P1 qC5) qr qr e[C5( E5]
+P2 qG4 qr hr
+S1 qE3C4 qr hr
+S2 e[C2( E2 G2 C3] qC2) qr
+DP p@4
+=85
+P1 qD5)' qG4' qG4' e[C5( E5]
+P2 qG4' qr hr
+S1 e[B3F4 G3 B3F4 G3] e[B3F4 G3 C4E4 G3]
+S2 wG1G2
+DS p@1
+=86
+P1 qD5)' qG4' qG4' e[C5( E5]
+P2 qG4' qr hr
+S1 e[B3F4 G3 B3F4 G3] e[B3F4 G3 C4E4 G3]
+S2 wG1G2
+=87
+P1 qD5)' qD5' qE5' qE5'
+P2 qG4'*4
+S1 e[B3F4 G3 B3F4 G3] e[C4E4 G3 C4E4 G3]
+S2 qG1G2'*4
+DP <@2:5
+DS <@2:5
+=88
+P1 h.F5 e[D5( F5]
+P2 h.G4 qr
+S1 h.G3B3D4 qr
+S2 h.G1G2 qr
+DP f@4
+=89
+P1 qE5)' qE5' qF#5' qF#5'
+P2 qG4' qG4' qA4' qA4'
+S1 qC4E4' qC4E4' qC4D4' qC4D4'
+S2 qC3' qC3' qA2' qA2'
+DS f@1
+=90
+P1 e[G5( A5 B5 C6] e[D6 B5 A5 G5]
+P2 eB4 er qr hr
+S1 eB3D4 er qr hr
+S2 eG2 er qr hr
+=91
+P1 e[F#5 E5 D5 C5] e[B4 A4 G4 F#4]
+P2 R
+S1 hE3A3 qF#3A3 qA3C4
+S2 hC3 qD3 qD#3
+=92
+P1 e[G4 A4 B4 C5] e[D5 E5 F#5 G5]
+P2 R
+S1 eG3B3 er qr hr
+S2 eE3 er qr hr
+=93
+P1 e[F#5 E5 D5 C5] e[B4 A4 G4 F#4]
+P2 qC5( qE4)' qD4' qD4'
+S1 qE3A3' qE3A3' qG3B3' qA3C4'
+S2 qC3' qA2' qD3' qD2'
+=94
+P1 qG4)_ qr qr e[G4( A4]
+P2 qD4_ qr hr
+S1 qG3B3_ qr hr
+S2 qG2( qG1)' qG1' qr
+DP p@4
+=95
+P1 qB4) qr qr e[B4( C5]
+P2 R
+S1 hr qr e[G3( A3]
+S2 qr qG1G2 qG1G2 qr
+DS p@2
+=96
+P1 qD5) qr qr e[D5( E5]
+P2 R
+S1 qB3) qr qr e[B3( C4]
+S2 qr qG1G2 qG1G2 qr
+DP cresc@4
+DS cresc@4
+=97
+P1 qF5) qr qr e[F5( E5]
+P2 R
+S1 qD4) qr qr clef:treble e[D4( C#4]
+S2 qr qG1G2 qG1G2 qr
+=98
+P1 qF5)' e[F5( E5] qF5)' e[F5( E5]
+P2 R
+S1 qD4)' e[D4( C#4] qD4)' e[D4( C#4]
+S2 qG1G2 qr qG1G2 qr
+DP f@4
+DS f@4
+=99
+P1 e[F5 A5 F5 E5] e[D5 F5 D5 C5]
+P2 R
+S1 q.D4 eE4 e[F4 A4 F4 E4]
+S2 qG1G2 qr hr
+=100
+P1 e[B4 D5 B4 A4] e[G4 A4 B4 G4]
+P2 R
+S1 e[D4 F4 D4 C4] clef:bass e[B3 A3 G3 F3]
+S2 R
+DP >@2:5
+DS >@2.5:5
+=101
+P1 qC5)' qC5'*3
+P2 qE4G4'*4
+S1 e[E3) C4 G3 C4] e[E3 C4 G3 C4]
+S2 qC3 qr qC2 qr
+DP p@1
+DS p@1
+=102
+P1 hD5 e[G5( F5 E5 D5]
+P2 hD4G4 hr
+S1 e[F3 B3 G3 B3]*2
+S2 qG2 qr qG1 qr
+=103
+P1 qC5)' qC5' qC5' qE5'
+P2 qE4G4'*4
+S1 e[E3 C4 G3 C4]*2
+S2 qC2 qr qC2 qC2
+=104
+P1 hD5 e[C5( B4 A4 G4]
+P2 hF4G4 qD4G4 qr
+S1 e[D3 B3 G3 B3]*2
+S2 hG2 hF2
+=105
+P1 qC5)' qC5' qC6' qC6'
+P2 qE4G4'*4
+S1 e[C3 C4 G3 C4] e[E3 C4 G3 C4]
+S2 hE2 hC2
+=106
+P1 hA5 e[G5( F5 E5 D5]
+P2 hF4 qA4' qA4'
+S1 e[F3 C4 A3 C4] e[F3 D4 A3 D4]
+S2 hF2 qF2' qF2'
+=107
+P1 qC5)' qC5' e[B4( C5 D5 B4]
+P2 qG4'*4
+S1 e[E3 C4 G3 C4] e[F3 D4 G3 D4]
+S2 qG2'*4
+=108
+P1 qC5) qr qE5' qE5'
+P2 qG4 qr qG4' qG4'
+S1 qE3C4 qr qG3C4' qG3C4'
+S2 e[C2( E2 G2 C3] e[Bb2) C3 Bb2 C3]
+DP mf@3
+DS mf@3
+=109
+P1 qF5' qF5' qE5' qE5'
+P2 qA4' qA4' qG4' qG4'
+S1 qF3C4' qF3C4' qG3C4' qG3C4'
+S2 e[A2 C3 A2 C3] e[Bb2 C3 Bb2 C3]
+=110
+P1 qF5' qF5' qE5' qE5'
+P2 qA4' qA4' qG4' qG4'
+S1 qF3C4' qF3C4' qG3C4' qG3C4'
+S2 e[A2 C3 A2 C3] e[Bb2 C3 Bb2 C3]
+=111
+P1 qF5'*4
+P2 qA4'*4
+S1 qF3C4'*4
+S2 e[A2 C3 A2 C3]*2
+DP <@1:5
+DS <@1:5
+=112
+P1 hA5 e[G5( F5 E5 D5]
+P2 hF4A4 hr
+S1 h.F3C4 qr
+S2 h.F2C3 qr
+DP f@1
+DS f@1
+=113
+P1 qC5)' qC5' e[B4( C5 D5 B4]
+P2 qG4'*4
+S1 qG3'*4
+S2 qG2C3E3'*2 qG2D3F3'*2
+=114
+P1 qC5) qr qr qG5(
+P2 qE4 qr hr
+S1 qG3 qr hr
+S2 qC3E3 qr hr
+DP mp@4
+=115
+P1 qG4)' qG4' qG4' e[A4( B4]
+P2 wD4
+S1 wG3B3
+S2 hG2 hF2
+DS mp@1
+=116
+P1 e[C5 D5 E5 F5] qG5)' e[E5( C5]
+P2 hE4 hE4
+S1 hG3C4 hE3C4
+S2 hE2 hC2
+=117
+P1 qG4)' qG4' qG4' e[A4( B4]
+P2 hF4 hF4
+S1 hD3D4 hD3B3
+S2 hG2 hG2
+=118
+P1 qC5) qr qr qG5(
+P2 qE4 qr hr
+S1 qE3C4 qr qr qG4(
+S2 qC2 qr qr qG3(
+DP ff@4
+DS mf@4
+=119
+P1 qG4)' qG4' qG4' e[A4( B4]
+P2 R
+S1 qG3)' qG3' qG3' e[A3( B3]
+S2 qG2)' qG2' qG2' e[A2( B2]
+=120
+P1 e[C5 D5 E5 F5] qG5)' e[E5( C5]
+P2 R
+S1 e[C4 D4 E4 F4] qG4)' e[E4( C4]
+S2 e[C3 D3 E3 F3] qG3)' e[E3( C3]
+=121
+P1 qG4)' qG4' qG4' e[A4( B4]
+P2 R
+S1 qG3)' qG3' qG3' e[A3( B3]
+S2 qG2)' qG2' qG2' e[A2( B2]
+=122
+P1 qC5) qr qB5' qB5'
+P2 hr qF5' qF5'
+S1 qC4) qr qD4' qD4'
+S2 qC3) qr qG3' qG3'
+DP p@3
+DS p@3
+=123
+P1 qC6_ qr qB5D6' qB5D6'
+P2 qE5_ qr qD5F5' qD5F5'
+S1 qE4_ qr qG4' qG4'
+S2 qC4_ qr qG3' qG3'
+=124
+P1 qC6E6_ qr qG5B5' qG5B5'
+P2 qC5E5_ qr qD5F5' qD5F5'
+S1 qG4_ qr qD3F3G3B3' qD3F3G3B3'
+S2 qC4_ qr qG1G2' qG1G2'
+DP ff@3
+DS ff@3
+=125
+P1 qG5C6_ qr qG5E6_ qr
+P2 qC5E5_ qr qG4C5E5_ qr
+S1 qE3G3C4_ qr qE3G3C4_ qr
+S2 qC2C3_ qr qC2C3_ qr
+=126
+P1 hG5C6 hr
+P2 hG4C5E5 hr
+S1 hE3G3C4 hr
+S2 hC2C3 hr

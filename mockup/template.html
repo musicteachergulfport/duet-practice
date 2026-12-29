@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup</title>
+<style>
+:root{--bg:#e9edec;--card:#fff;--ink:#1b2423;--dim:#5b6866;--line:#cbd3d1;--P:#1b5fa6;--Pt:#e3edf8;--S:#93295a;--St:#f8e6ee;--me:var(--S);--met:var(--St)}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.3 -apple-system,"SF Pro Text",Inter,"Helvetica Neue","Liberation Sans",Arial,sans-serif;background:var(--bg);color:var(--ink);height:100vh;overflow:hidden;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;border:0;background:none;min-height:44px;padding:0 14px;border-radius:10px;white-space:nowrap}
+.app{height:100vh;display:flex;flex-direction:column;gap:10px;padding:12px 16px 14px}
+.row{display:flex;align-items:center;gap:12px}.sp{flex:1}
+h1{font-size:18px;font-weight:650;white-space:nowrap}h1 span{font-weight:400;color:var(--dim)}
+.seg{display:flex;background:#d7dedc;border-radius:12px;padding:3px}.seg button{min-height:40px;border-radius:9px;color:#33403e}
+.seg .on{background:#fff;color:var(--ink);font-weight:600}.seg .on.p{background:var(--P);color:#fff}.seg .on.s{background:var(--S);color:#fff}
+.map{display:grid;grid-template-columns:repeat(15,1fr);gap:3px}
+.map button{letter-spacing:-.01em;padding:5px 2px;min-height:48px;background:#fff;border-radius:7px;font-size:12px;line-height:1.2;white-space:normal;color:#33403e}
+.map b{display:block;font-size:14px;color:var(--ink)}.map .on{background:var(--ink);color:#d5dedc}.map .on b{color:#fff}
+.stage{flex:1;min-height:0;background:var(--card);border-radius:14px;display:flex;flex-direction:column;padding:12px 18px 8px}
+.count{display:flex;align-items:center;gap:26px}.m{display:flex;align-items:baseline;gap:10px}.m small{font-size:17px;color:var(--dim)}.m b{font-size:64px;line-height:1;font-weight:700;letter-spacing:-.02em}
+.beats{display:flex;gap:10px}.beats i{font-style:normal;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:650;color:#7f8b89;background:#eef1f0}
+.beats .on{background:var(--me);color:#fff}
+.info{color:var(--dim);text-align:right;line-height:1.4}.info b{color:var(--ink)}
+.score{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.score svg{width:100%;height:100%;display:block;position:relative;overflow:visible}
+.band{position:absolute;background:var(--met);border-radius:10px}.cur{position:absolute;width:26px;background:var(--me);opacity:.26;border-radius:6px}
+.lab{position:absolute;font-size:15px;font-weight:650;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;white-space:nowrap}.num{position:absolute;font-size:24px;font-weight:700;color:var(--ink)}
+.mNum{display:none}.other{color:#6d7977;fill:#6d7977;stroke:none}
+.bar{display:grid;grid-template-columns:auto 1.25fr 1fr auto;gap:10px;align-items:stretch}
+.box{background:#fff;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;min-width:0}
+.play{background:var(--me);color:#fff;font-weight:650;font-size:18px;padding:0 24px;min-height:72px;border-radius:14px;display:flex;align-items:center;gap:12px}
+.pause{width:18px;height:22px;border:solid #fff;border-width:0 6px}
+.big{font-size:34px;font-weight:700;line-height:1}.k{font-size:13px;color:var(--dim)}
+.btn{background:#e6ebea}.btn.on{background:var(--me);color:#fff;font-weight:600}.sq{width:44px;padding:0;font-size:22px}
+.sl{flex:1;min-width:60px;height:44px;position:relative}.sl:before{content:"";position:absolute;inset:19px 0;border-radius:3px;background:linear-gradient(90deg,var(--me) var(--v),#d5dcda var(--v))}
+.sl:after{content:"";position:absolute;left:calc(var(--v) - 13px);top:9px;width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid #aab5b2;box-shadow:0 1px 3px #0003}
+.goal{position:absolute;left:66.7%;top:2px;width:2px;height:12px;background:var(--ink)}
+.goal:after{content:"goal 120";position:absolute;top:32px;left:-24px;width:60px;font-size:12px;color:var(--dim)}
+.panel{background:#fff;border-radius:14px;padding:14px 18px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 34px}
+.panel h2{font-size:16px;font-weight:650;margin-bottom:4px}.f{display:flex;align-items:center;gap:10px;min-height:50px}.f>span:first-child{flex:0 0 108px}.f .sl+span{width:34px;text-align:right}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--me);position:relative;margin-left:auto;flex:none}.sw:after{content:"";position:absolute;right:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff}
+.sw.off{background:#bcc6c3}.sw.off:after{right:23px}
+.step{display:flex;align-items:center;margin-left:auto;background:#e6ebea;border-radius:10px}.step b{min-width:44px;text-align:center}.step button{width:44px;padding:0;font-size:20px}
+.f .seg{margin-left:auto}
+.start{height:100vh;display:flex;flex-direction:column;justify-content:center;gap:34px;padding:0 90px}
+.start h1{font-size:40px;letter-spacing:-.02em;white-space:normal}.start p{color:var(--dim);font-size:19px;margin-top:6px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:20px}.pick button{white-space:normal;text-align:left;color:#fff;padding:34px 32px;border-radius:18px;font-size:18px;line-height:1.4}.pick b{display:block;font-size:38px;line-height:1.2;margin-bottom:8px}
+body.port .map{grid-template-columns:repeat(8,1fr)}body.port .bar{grid-template-columns:auto 1fr}body.port .panel{grid-template-columns:1fr 1fr}
+body.port .stage{padding:14px 14px 8px}
+</style><body><div id="root"></div>
+<template id="w">%%WIDE%%</template><template id="n">%%NARROW%%</template>
+<script>
+const q=new URLSearchParams(location.search),S=q.get('s')||'play',me=q.get('p')||'S',port=innerWidth<innerHeight,R=document.getElementById('root');
+document.body.classList.toggle('port',port);
+document.documentElement.style.setProperty('--me',`var(--${me})`);document.documentElement.style.setProperty('--met',`var(--${me}t)`);
+const secs=[[1,8,'Theme soft'],[9,16,'Theme loud'],[17,26,'Bridge'],[27,32,'Lead-back'],[33,40,'Theme'],[41,48,'A minor 1'],[49,56,'A minor 2'],[57,68,'Way back'],[69,76,'Theme soft'],[77,84,'Theme loud'],[85,94,'Bridge'],[95,100,'Lead-back'],[101,108,'Theme'],[109,118,'Coda 1'],[119,126,'Ending']];
+const sl=(v,g='')=>`<div class="sl" style="--v:${v}%">${g}</div>`,vol=(n,v)=>`<div class="f"><span>${n}</span>${sl(v)}<span>${v}</span></div>`;
+const seg=(a,i,c='')=>`<div class="seg">${a.map((x,j)=>`<button class="${j==i?'on '+c:''}">${x}</button>`).join('')}</div>`;
+const step=v=>`<div class="step"><button>−</button><b>${v}</b><button>+</button></div>`,sw=(n,o=1)=>`<div class="f"><span style="flex:1">${n}</span><div class="sw ${o?'':'off'}"></div></div>`;
+const panels={sound:`<div class="panel"><div><h2>Volume</h2>${vol(me=='S'?'Prue (virtual)':'John (virtual)',80)}${vol('My part, guide',25)}${sw('Follow <i>p</i>, <i>f</i> and crescendos')}</div>
+<div><h2>Metronome</h2>${sw('Metronome')}${vol('Click',60)}${sw('Accent beat 1')}</div><div><h2>Before starting</h2><div class="f"><span>Count-in</span>${seg(['Off','1 bar','2 bars'],1)}</div></div></div>`,
+practice:`<div class="panel"><div><h2>Loop</h2><div class="f"><span>From</span>${step(25)}</div><div class="f"><span>To</span>${step(26)}</div>${sw('Count-in before each repeat')}</div>
+<div><h2>Speed trainer</h2>${sw('Raise the tempo')}<div class="f"><span>Add (bpm)</span>${step(4)}</div><div class="f"><span>Every (loops)</span>${step(3)}</div></div>
+<div><h2>Trouble spots</h2><div class="f"><button class="btn on" style="flex:1;text-align:left">25-26 Pencil bracket</button></div><div class="f"><button class="btn" style="flex:1">Save this loop as a spot</button></div></div></div>`};
+if(S=='start')R.innerHTML=`<div class="start"><div><h1>Koželuh, Sonata No. 1</h1><p>Allegro, 126 measures</p></div><div><p style="margin-bottom:14px;color:var(--ink)">Which part are you playing?</p><div class="pick"><button style="background:var(--P)"><b>Primo, Prue</b>Top two staves. The virtual player takes Secondo (John).</button><button style="background:var(--S)"><b>Secondo, John</b>Bottom two staves. The virtual player takes Primo (Prue).</button></div></div><p>You can switch at any time.</p></div>`;
+else{
+const hear=seg(['Other part','Both','Only mine'],0),tabs=`<button class="btn ${S=='practice'?'on':''}">Practice</button><button class="btn ${S=='sound'?'on':''}">Sound</button>`;
+R.innerHTML=`<div class="app"><div class="row"><h1>Koželuh <span>Sonata No. 1</span></h1><div class="sp"></div>${port?'':`<span class="k">Hear</span>${hear}`}<span class="k">I play</span>${seg(['Primo, Prue','Secondo, John'],me=='S'?1:0,me.toLowerCase())}</div>
+<div class="map">${secs.map((s,i)=>`<button class="${i==2?'on':''}"><b>${s[0]}-${s[1]}</b>${s[2]}</button>`).join('')}</div>
+<div class="stage"><div class="count"><div class="m"><small>Measure</small><b>25</b></div><div class="beats"><i>1</i><i>2</i><i class="on">3</i><i>4</i></div><div class="sp"></div><div class="info"><b>Loop 25-26</b>, repeat 2 of 3<br>then up to 84 bpm</div></div><div class="score" id="sc"></div></div>
+${panels[S]||''}
+${port?`<div class="row"><span class="k">Hear</span>${hear}<div class="sp"></div><button class="btn on">Loop on</button>${tabs}</div>`:''}
+<div class="bar"><button class="play"><span class="pause"></span>Pause</button><div class="box"><div><div class="big">80</div><div class="k">bpm</div></div><button class="btn sq">−</button>${sl(33.3,'<span class="goal"></span>')}<button class="btn sq">+</button><button class="btn">Tap</button></div>
+${port?'':`<div class="box"><button class="btn on">Loop on</button><span style="line-height:1.25">25-26<br><span class="k">Pencil bracket</span></span></div><div class="box">${tabs}</div>`}</div></div>`;
+const sc=document.getElementById('sc');sc.append(document.getElementById(port?'n':'w').content.cloneNode(true));
+requestAnimationFrame(()=>{const o=sc.getBoundingClientRect(),ms=[...sc.querySelectorAll('g.measure')],B=e=>e.getBoundingClientRect();
+const st=ms.map(m=>[...m.querySelectorAll('g.staff')]),mine=me=='S'?[2,3]:[0,1];
+const lines=s=>{const r=[...s.children].filter(x=>x.tagName=='path').map(B);return[Math.min(...r.map(x=>x.top)),Math.max(...r.map(x=>x.bottom)),Math.min(...r.map(x=>x.left)),Math.max(...r.map(x=>x.right))]};
+const L=st.map(m=>m.map(lines)),x0=L[0][0][2],x1=L.at(-1)[0][3],gap=(L[0][0][1]-L[0][0][0])/4;
+st.forEach(m=>m.forEach((s,i)=>{if(!mine.includes(i)){s.style.color='#7c8785';s.setAttribute('fill','#7c8785')}}));
+const add=(c,s,t='')=>{const d=document.createElement('div');d.className=c;d.style.cssText=s;d.textContent=t;sc.insertBefore(d,sc.querySelector("svg"))};
+const t=L[0][mine[0]][0]-gap*2.6-o.top,b=L[0][mine[1]][1]+gap*(me=='S'?5:2)-o.top;
+add('band',`left:${x0-o.left-46}px;width:${x1-x0+54}px;top:${t}px;height:${b-t}px`);
+const beat=st[0][3].querySelectorAll('g.note')[2],bx=B(beat.querySelector('.notehead')||beat);
+const ct=L[0][0][0]-gap*3-o.top,cb=L[0][3][1]+gap*5-o.top;
+add('cur',`left:${bx.left+bx.width/2-13-o.left}px;top:${ct}px;height:${cb-ct}px`);
+const mid=me=='S'?(L[0][1][1]+L[0][2][0])/2:0;const split=L[0][1][1]+gap*.6;
+sc.querySelectorAll('g.slur,g.dynam,g.dir,g.hairpin').forEach(e=>{const y=(B(e).top+B(e).bottom)/2;if((y>split)!=(me=='S')){e.style.color='#7c8785';e.style.fill='#7c8785';e.style.stroke='#7c8785';e.style.strokeWidth=0}});
+[['Primo, Prue',0,'P'],['Secondo, John',2,'S']].forEach(([n,i,p])=>add('lab',`left:${x0-o.left-42}px;top:${L[0][i][0]-o.top-10}px;height:${L[0][i+1][1]-L[0][i][0]+20}px;color:var(--${p})`,n));
+ms.forEach((m,i)=>add('num',`left:${L[i][0][2]-o.left+4}px;top:${L[0][0][0]-gap*6-o.top}px`,25+i))})}
+</script></body></html>
