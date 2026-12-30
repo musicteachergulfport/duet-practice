@@ -4,6 +4,7 @@
 usage: build_player.py scores/<piece> out.html      needs: pip install verovio
 Run score.py and make_piano.py first. Limits: two parts of two staves each, no key signature in the left margin.
 """
+import xml.etree.ElementTree as ET
 import json, re, sys
 from pathlib import Path
 import verovio
@@ -19,6 +20,15 @@ tk.setOptions(dict(breaks='none', pageWidth=60000, pageHeight=3000, adjustPageHe
 assert tk.loadData(xml)
 svg = tk.renderToSVG(1)
 svg = re.sub(r'<style.*?</style>|<desc>.*?</desc>', '', svg, flags=re.S)
+# mark slurs, dynamics and text with their staff, so each takes its part's colour
+mei, NS, X = ET.fromstring(tk.getMEI()), '{http://www.music-encoding.org/ns/mei}', '{http://www.w3.org/XML/1998/namespace}id'
+home = {e.get(X): st.get('n') for st in mei.iter(NS + 'staff') for e in st.iter()}
+for tag in ('slur', 'dynam', 'hairpin', 'dir'):
+    for e in mei.iter(NS + tag):
+        st = (e.get('staff') or home.get(e.get('startid', '')[1:]) or '').split(' ')[0]
+        assert st, f'no staff for {tag} {e.get(X)}'
+        svg, n = re.subn(r'(<g id="%s" class="[^"]*)"' % re.escape(e.get(X)), r'\1 on%s"' % st, svg)
+        assert n, f'{tag} {e.get(X)} not drawn'
 used = set(re.findall(r'href="#([^"]+)"', svg))
 svg = re.sub(r' id="([^"]+)"', lambda m: m[0] if m[1] in used else '', svg)
 svg = re.sub(r'>\s+<', '><', svg)
