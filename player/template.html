@@ -354,16 +354,16 @@ function dragger(el,o){let g=null,raf=0; // shared by the music and the strip
 const pick=(x,a,b)=>x<=a?'a':x>=b?'b':x-a<=b-x?'a':'b';
 const hold1=(g,k,off,near)=>{g.grab=k;g.fix=k=='a'?S.b:S.a;g.was=k=='a'?S.a:S.b;g.off=off;g.ease=!near&&(k=='a'?off>0:off<0)};
 const settle=g=>{if(g.ease)g.off*=.8}; // pressed outside the loop: its end glides out to the pointer
-/* Pulling past the edge: first use up the music beyond the fixed end, then zoom out so the whole loop stays in view. Very long loops scroll. */
+/* Pulling past the edge: zoom out at once, so everything already in view stays in view. Very long loops scroll. */
 function reach(p,d,f){const{x,w}=G.V,M=G.m,most=(M[N-1].r-M[0].cx)/N*capN(),room=p>0?f-x-40:x+w-f-40;
- if(room>1){d=Math.min(d,room);setView(x+(p>0?d:-d),w)}else if(room>-60&&w+d<most){G.zoomed=true;if(p<0)d=Math.min(d,x-M[0].cx);setView(p>0?x:x-d,w+d)}else setView(x+(p>0?d:-d),w)}
+ if(room>-60&&w+d<most){G.zoomed=true;if(p<0)d=Math.min(d,x-M[0].cx);setView(p>0?x:x-d,w+d)}else setView(x+(p>0?d:-d),w)}
 function fit(){const q=plan();if(G.stack||(q&&q.r>1)){G.zoomed=false;paint(T.view||0,G.pb,G.pc);if(G.stack)return}const n=viewN(),la=mOf(S.a),k=loopK();if(G.zoomed||G.n!=n||(k<=n&&(!seen(la)||!seen(la+k-1)))){G.zoomed=false;windowAt(home(),n,280)}}
 function dragScore(v){const ctm=()=>G.win.getScreenCTM(),rowOf=e=>{const m=ctm(),R=G.stack.rows;return R[clamp(Math.floor(((e.clientY-m.f)/m.d-G.top)/(G.bot-G.top)),0,R.length-1)]},X=e=>{const m=ctm(),x=(e.clientX-m.e)/m.a;if(!G.stack)return x;const o=rowOf(e);return clamp(o.x+x,o.x,o.r)};
  const hit=(e,mouse)=>{const m=ctm(),o=G.stack&&rowOf(e),y=(e.clientY-m.f)/m.d-(o?o.y:0),tol=y>G.bot-520||y<G.staff[0][0]-120?30:mouse?11:18,s=(t,end)=>{const x=bx(t),q=spot(x,end);return x<G.V.x-20||x>G.V.x+G.V.w+20||!q||(o&&q.y!=o.y)?1e9:Math.abs(m.e+q.x*m.a-e.clientX)},da=s(S.a),db=s(S.b,1);return Math.min(da,db)>tol?null:da<=db?'a':'b'};
  const hand=e=>{const m=ctm(),x=(e.clientX-m.e)/m.a-(G.stack?0:G.V.x),y=(e.clientY-m.f)/m.d-(G.stack?rowOf(e).y:0),s=G.staff;if(x>-60||x<-GUT||y<s[0][0]-500||y>s.at(-1)[1]+500)return null;let b=0;s.forEach((q,i)=>{if(Math.abs((q[0]+q[1])/2-y)<Math.abs((s[b][0]+s[b][1])/2-y))b=i});return SK[b]};
  dragger($('stage'),{hit,hand,down(g){g.t=tAt(X(g.e));const x=X(g.e),a=bx(S.a),b=bx(S.b);if(S.loop&&b>=G.V.x-20&&a<=G.V.x+G.V.w+20){const k=pick(x,a,b);hold1(g,k,(k=='a'?a:b)-x,hit(g.e,g.mouse))}else{g.fix=clamp(Math.round(g.t/BEAT)*BEAT,0,N*LEN);g.off=0}},
-  frame(g){const now=performance.now(),dt=Math.min(.05,(now-g.last)/1000);g.last=now;const m=ctm(),L=m.e+G.V.x*m.a,R=m.e+(G.V.x+G.V.w)*m.a,c=g.e.clientX,z=34,go=c-g.x0,pull=(d,room,past)=>{const th=clamp(room*.3,4,14);return d>th?clamp(Math.min(past,d-th)/clamp(room-th-3,8,90),0,1):0},p=G.stack?0:c>R-z?pull(go,innerWidth-g.x0,c-R+z):c<L+z&&G.V.x>G.m[0].cx+1?-pull(-go,g.x0,L+z-c):0; // pull outwards at an edge and the music glides on, gently at first
-   if(p&&!g.end)reach(p,Math.abs(p)*G.V.w*.6*dt,bx(g.fix));settle(g);stretch(g,X(g.e)+(g.end&&g.ease?0:g.off),BEAT)},
+  frame(g){const now=performance.now(),dt=Math.min(.05,(now-g.last)/1000);g.last=now;const m=ctm(),L=m.e+G.V.x*m.a,R=m.e+(G.V.x+G.V.w)*m.a,c=g.e.clientX,z=34,go=c-g.x0,pull=(d,room,past)=>{const th=clamp(room*.3,4,14);return d>th?clamp(Math.min(past,d-th)/clamp(room-th-3,8,60),0,1):0},p=G.stack?0:c>R-z?pull(go,innerWidth-g.x0,c-R+z):c<L+z&&G.V.x>G.m[0].cx+1?-pull(-go,g.x0,L+z-c):0; // pull outwards at an edge and the music glides on, gently at first
+   if(p&&!g.end)reach(p,Math.abs(p)*13500*dt,bx(g.fix));settle(g);stretch(g,X(g.e)+(g.end&&g.ease?0:g.off),BEAT)},
   tap(g){const k=hand(g.e);if(k){setHand(k);return}const s=(mOf(Math.min(g.t,N*LEN-1e-3))-1)*LEN;jump(S.loop&&g.t>=S.a&&g.t<S.b?Math.max(S.a,s):s)}})}
 /* the whole piece as one strip: tap to go there, drag to choose whole measures; the music follows */
 {const o=$('ov'),E=N*LEN;D.sections.forEach((s,i)=>{if(i%2)return;const e=document.createElement('i');e.style.left=(s.start-1)/N*100+'%';e.style.width=(s.end-s.start+1)/N*100+'%';o.firstChild.append(e)});
