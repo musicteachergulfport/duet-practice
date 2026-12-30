@@ -48,9 +48,9 @@ pj = json.loads((d / 'piano.json').read_text())
 starter = [c for c in pj['clips'] if c['l'] == 1][::3]
 groups = [starter] + [[c for c in pj['clips'] if c['l'] == l and c not in starter] for l in (0, 2, 1, 3)]
 dump = lambda x: json.dumps(x, separators=(',', ':'))
-piano = '<script>duetRoom(%s,%s)</script>\n' % (dump(pj['zones']), dump(pj['room'])) + '\n'.join('<script>duetClips(%s)</script>' % dump(g) for g in groups)
+piano = '<script>duetRoom(%s,%s)</script>\n' % (dump(pj['zones']), dump(pj['room'])) + '\n'.join('<script>duetClips(%s)</script>' % dump(g) for g in groups[:2]) + '\n<script>duetDrums(' + (root / 'player/drums.json').read_text() + ')</script>\n' + '\n'.join('<script>duetClips(%s)</script>' % dump(g) for g in groups[2:])
 page = (root / 'player/template.html').read_text()
-for k, v in (('%%PIANO%%', piano), ('%%TITLE%%', s['title']), ('%%SVG%%', svg), ('%%DATA%%', json.dumps(data, separators=(',', ':')).replace('</', '<\\/'))):
+for k, v in (('%%PIANO%%', piano), ('%%RHYTHMS%%', (root / 'player/rhythms.js').read_text()), ('%%TITLE%%', s['title']), ('%%SVG%%', svg), ('%%DATA%%', json.dumps(data, separators=(',', ':')).replace('</', '<\\/'))):
     assert page.count(k) >= 1, k
     page = page.replace(k, v)
 out.parent.mkdir(parents=True, exist_ok=True); out.write_text(page)

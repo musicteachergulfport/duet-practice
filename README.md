@@ -19,6 +19,9 @@ nothing in `tools/` is specific to a piece.
 8. `python3 tools/build_player.py scores/<piece> dist/index.html && cp player/sw.js dist/` builds the player,
    one self-contained page. Its look and behaviour are in `player/template.html`.
 
+Rhythms are shared by all 4/4 pieces: patterns in `player/rhythms.js`, percussion recordings in `player/drums.json`
+(rebuilt with `tools/make_drums.py`).
+
 Tools need `pip install verovio cairosvg pillow numpy scipy imageio-ffmpeg`.
 
 ## Using it offline on an iPad
@@ -31,3 +34,4 @@ needs that added to `player/template.html`.
 
 ## Credits
 Piano sound: Splendid Grand Piano, a Steinway recorded by AKAI, described by its publisher as public domain; mapped by kinwie.
+Percussion: Versilian Community Sample Library and Karoryfer Samples' Swirly Drums, both CC0.
