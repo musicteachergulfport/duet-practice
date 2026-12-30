@@ -14,12 +14,12 @@ nothing in `tools/` is specific to a piece.
 5. Compare passages that repeat; zoom into the photo wherever two copies differ.
 6. List doubtful measures and get them confirmed before building the player.
 
-7. Get the piano recordings: check out `github.com/sfzinstruments/SalamanderGrandPiano` (large), then
-   `python3 tools/make_piano.py scores/<piece> <checkout>/Samples` keeps only the notes this piece uses.
+7. Get the piano recordings: check out `github.com/sfzinstruments/SplendidGrandPiano`, then
+   `python3 tools/make_piano.py scores/<piece> <checkout>` keeps only the notes this piece uses.
 8. `python3 tools/build_player.py scores/<piece> dist/index.html && cp player/sw.js dist/` builds the player,
    one self-contained page. Its look and behaviour are in `player/template.html`.
 
-Tools need `pip install verovio cairosvg pillow numpy imageio-ffmpeg`.
+Tools need `pip install verovio cairosvg pillow numpy scipy imageio-ffmpeg`.
 
 ## Using it offline on an iPad
 iPad Safari does not run HTML files from the Files app. Host `dist/` at an https address (GitHub Pages, for example),
@@ -30,4 +30,4 @@ Two parts of two staves each. The left margin shows clefs but no key signature, 
 needs that added to `player/template.html`.
 
 ## Credits
-Piano sound: Salamander Grand Piano by Alexander Holm, CC BY 3.0, shortened and evened out. Keep this credit.
+Piano sound: Splendid Grand Piano, a Steinway recorded by AKAI, described by its publisher as public domain; mapped by kinwie.

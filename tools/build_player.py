@@ -24,7 +24,7 @@ svg = re.sub(r' id="([^"]+)"', lambda m: m[0] if m[1] in used else '', svg)
 svg = re.sub(r'>\s+<', '><', svg)
 
 # playback data: per staff, per measure: [onset, length, [midi...], flags]
-FL = dict(staccato=1, tenuto=2, accent=4); SLUR = 8
+FL = dict(staccato=1, tenuto=2, accent=4); SLUR, LIFT = 8, 16      # LIFT: last note under a slur
 state, meas = {k: False for k in s['staves']}, []
 legato_from = {p: [x['t'] for x in v if x['mark'] == 'legato'] for p, v in s['dynamics'].items()}
 for m in s['measures']:
@@ -34,15 +34,21 @@ for m in s['measures']:
         for e in ev:
             if e['slurEnd']: state[k] = False
             if e['slurStart']: state[k] = True
-            r.append([e['t'], e['d'], e['midi'], sum(FL[a] for a in e['art']) + (SLUR if state[k] else 0)])
+            part = next(p for p, v in s['parts'].items() if k in v['staves'])
+            leg = state[k] or (e['d'] <= .5 and not e['art'] and any(x <= (m['n'] - 1) * s['length'] + e['t'] for x in legato_from[part]))
+            r.append([e['t'], e['d'], e['midi'], sum(FL[a] for a in e['art']) + (SLUR if leg else 0) + (LIFT if e['slurEnd'] and not e['slurStart'] else 0)])
         row[k] = r
     meas.append(dict(s=row, c=m['clefs']))
 data = dict(title=s['title'], composer=s['composer'], meter=s['meter'], tempo=s['tempo'], length=s['length'], staves=s['staves'],
             parts=[dict(id=k, **v) for k, v in s['parts'].items()], measures=meas,
             dynamics={p: [x for x in v if x['mark'] != 'legato'] for p, v in s['dynamics'].items()},
             sections=s['sections'], spots=s['spots'], key=re.sub(r'\W+', '-', d.name))
-clips = json.loads((d / 'piano.json').read_text())   # medium strength first: enough to start playing
-piano = '\n'.join('<script>duetClips(%s)</script>' % json.dumps([c for c in clips if c['l'] == l], separators=(',', ':')) for l in (1, 2, 0, 3))
+pj = json.loads((d / 'piano.json').read_text())
+# a starter set first (every third recording, medium strength): enough to begin playing. The rest follow by strength.
+starter = [c for c in pj['clips'] if c['l'] == 1][::3]
+groups = [starter] + [[c for c in pj['clips'] if c['l'] == l and c not in starter] for l in (0, 2, 1, 3)]
+dump = lambda x: json.dumps(x, separators=(',', ':'))
+piano = '<script>duetRoom(%s,%s)</script>\n' % (dump(pj['zones']), dump(pj['room'])) + '\n'.join('<script>duetClips(%s)</script>' % dump(g) for g in groups)
 page = (root / 'player/template.html').read_text()
 for k, v in (('%%PIANO%%', piano), ('%%TITLE%%', s['title']), ('%%SVG%%', svg), ('%%DATA%%', json.dumps(data, separators=(',', ':')).replace('</', '<\\/'))):
     assert page.count(k) >= 1, k
