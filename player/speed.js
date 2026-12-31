@@ -1,0 +1,17 @@
+/* Only at the address ending in #fps: frames per second of the last movement, and a speed test that moves the music in several ways on the device itself. */
+if(location.hash=='#fps'){const box=document.createElement('div'),say=document.createElement('div'),btn=document.createElement('button');box.id='fps';box.style.cssText='position:fixed;right:24px;top:110px;z-index:9;background:#121214;color:#fff;padding:12px 16px;border-radius:12px;font-size:17px;line-height:1.5;white-space:pre';say.textContent='Scroll the score, or:';btn.className='btn';btn.textContent='Run speed test';box.append(say,btn);document.body.append(box);
+ let last=0,a=[],was=false,busy=false;const watch=t=>{const on=!!G.glide&&!busy;if(on&&was)a.push(t-last);if(!on&&was&&a.length>15)say.textContent=rate(a);if(!on)a=[];was=on;last=t;requestAnimationFrame(watch)},rate=a=>`${Math.round(a.length/a.reduce((x,y)=>x+y,0)*1000)} fps, longest ${Math.round(Math.max(...a))} ms`;requestAnimationFrame(watch);
+ const wait=t=>new Promise(r=>setTimeout(r,t)),run=(ms,f)=>new Promise(r=>{const a=[];let t0=0,l=0;const g=t=>{t0||=t;if(l)a.push(t-l);l=t;f(t-t0);if(t-t0<ms)requestAnimationFrame(g);else r(rate(a.slice(2)))};requestAnimationFrame(g)});
+ btn.onclick=async()=>{if(T.on)stop();busy=true;btn.hidden=true;S.loop=false;ui();const out=[`${innerWidth} x ${innerHeight}, sharpness ${devicePixelRatio}`],step=async(n,ms,f)=>{say.textContent='Testing '+(out.length)+' of 8. Please do not touch.';await wait(500);out.push(n+': '+await run(ms,f))};
+  try{jump(29*LEN);await wait(900);const F=G.film,x0=G.fx,sc=G.at.a,h=G.clip.offsetHeight,put=(e,x)=>{e.style.transform=`translate3d(${-x}px,0,0)`},layer=()=>{const d=document.createElement('div');d.style.cssText=`position:absolute;left:0;top:0;will-change:transform`;put(d,x0);return d};
+   await step('1 nothing moves',1200,()=>{});
+   await step('2 score, moving in place',1500,t=>put(F,x0+10*Math.sin(t/80)));
+   await step('3 score, moving on',1700,t=>put(F,x0+t/2));put(F,x0);await wait(300);
+   await step('4 score, second time',1700,t=>put(F,x0+t/2));put(F,x0);
+   const pics=layer();for(let i=0;i<9;i++){const c=document.createElement('canvas'),g=c.getContext('2d');c.width=600;c.height=h*devicePixelRatio;c.style.cssText=`position:absolute;top:0;left:${x0+i*300}px;width:300px;height:${h}px`;for(let j=0;j<60;j++)g.fillRect(j*37%600,j*83%c.height,60,8);pics.append(c)}
+   F.style.display='none';G.clip.append(pics);await step('5 pictures',1700,t=>put(pics,x0+t/2));pics.remove();
+   const cards=layer();for(let i=29;i<42;i++){const m=G.m[i],w=m.r-m.cx,s=G.mk('svg',{viewBox:`${m.cx} ${G.top} ${w} ${G.bot-G.top}`,width:w*sc,height:h}),k=G.mk('g',{id:'strip',color:'#000'},s),e=m.el.cloneNode(true);e.style.display='';k.append(e);s.style.cssText=`position:absolute;top:0;left:${(m.cx-G.at.x)*sc}px;overflow:hidden;will-change:transform`;cards.append(s)}
+   G.clip.append(cards);await step('6 one layer per measure',1700,t=>put(cards,x0+t/2));put(cards,x0);await wait(300);await step('7 same, second time',1700,t=>put(cards,x0+t/2));cards.remove();F.style.display='';put(F,x0);
+   await step('8 the app itself',1700,()=>$('stage').dispatchEvent(new WheelEvent('wheel',{deltaX:8,bubbles:true,cancelable:true})));
+  }catch(e){out.push('Stopped: '+e.message)}
+  G.film.style.display='';G.fx=null;say.textContent=out.join('\n');btn.hidden=false;btn.textContent='Run again';await wait(1500);busy=false;jump(0)}}

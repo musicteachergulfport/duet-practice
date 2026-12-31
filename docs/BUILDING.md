@@ -89,7 +89,7 @@ Verovio, adds sound) → `dist/index.html`.
 - The music fills the page from side to side (`fill`): when its height sets the size of the notes, more measures come into view, never blank paper.
 - No `backdrop-filter` blur on anything that moves: measured in Safari's engine it halves the frame rate (32 ms a frame against 17), and Chrome does
   not show it. While the page slides or a loop is dragged, a plain veil replaces the blur (`.moving`, `.adj`). The play bar is its own layer.
-  Measure smoothness in Safari's engine: `tests/webkit.py` (needs `apt-get install webkit2gtk-driver xvfb`). On a real iPad, the address ending in `#fps` shows the
+  Measure smoothness in Safari's engine: `tests/webkit.py` (needs `apt-get install webkit2gtk-driver xvfb`). On a real iPad, the address ending in `#fps` (`player/speed.js`) has a speed test and shows the
   frame rate of each movement. Low Power Mode holds Safari to 30 frames a second; no page can change that.
 - `G.win.getScreenCTM` is our own `screen()`: Safari has been known to leave CSS transforms out of its answer.
 - The other part is grey; mine is black. Black lacquer surround, white page, crimson for the loop.
