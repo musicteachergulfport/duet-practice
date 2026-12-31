@@ -6,7 +6,7 @@ Header lines are `key: value`. Then each measure starts with `=N`, followed by o
     part P: Primo = P1 P2           part id, name, its staves
     player P: Anna                  who plays the part (optional)
     section: 1-8 Theme, soft        practice section button
-    spot: 25-26 Bracketed           preset trouble spot
+    spot: 25-26 Bracketed           unused since trouble spots were removed
     systems: 1 6 11 | 16 21 26      first measure of each printed system, pages split by |
     meter: 4/4    tempo: 120    key: 0     (key = sharps, negative = flats)
 

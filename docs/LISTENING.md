@@ -1,12 +1,13 @@
-# Check my playing: how the app listens, and what we learned
+# Test Me: how the app listens, and what we learned
 
 The student plays alone on an acoustic piano; the iPad listens and marks the notes on the score as they are played.
 
-**State:** being tried out by the teacher. The row in the Practice panel shows only when the address ends in `#listen-test`
+**State:** being tried out by the teacher. The Test Me button shows only when the address ends in `#listen-test`
 (`TRY` in `player/check.js`). When the user says students may have it, remove that condition and the Share recording button.
 
 ## Agreed with the user
-- In the Practice panel, in a row at the top. No extra button or tab. The panel closes for the run and opens again with the summary.
+- Under **Test Me**, which took the place of the Practice tab. Its panel is a single row, so the score keeps nearly all its room. It closes
+  for the run and opens again with the summary.
 - On the real scrolling score. A first test screen with note names on tiles was useless to a pianist and has been removed.
 - Steady tempo, one pass per check. The app plays only the count-in and the metronome tick, never the other part.
 - Marks while playing: green right, green with an arrow early or late, orange ring missed, orange cross wrong key, no mark = not sure.

@@ -30,7 +30,7 @@ of it recordings. GitHub Pages itself has more room.
 |---|---|
 | `player/template.html` | the player |
 | `player/rhythms.js`, `player/drums.json` | 12 world rhythms and their recorded percussion |
-| `player/listen.js`, `player/ear.json`, `player/check.js` | Check my playing: the ear, its model, the run and the marks (`docs/LISTENING.md`) |
+| `player/listen.js`, `player/ear.json`, `player/check.js` | Test Me: the ear, its model, the run and the marks (`docs/LISTENING.md`) |
 | `player/sw.js` | keeps the page for offline use |
 | `scores/<piece>/score.txt` | the transcription, the source for everything musical (`docs/FORMAT.md`) |
 | `scores/<piece>/score.json`, `.musicxml`, `piano.json` | generated: notes, and the piano recordings the piece needs |
@@ -70,7 +70,9 @@ Verovio, adds sound) → `dist/index.html`.
 - Loops may start and stop in mid-measure, and the count-in follows.
 - The whole loop is always visible: zoom out or stack rows. Dragging past the page edge zooms out at once, mouse included.
 - In the count-in before each repeat of a loop, a large see-through beat number counts over the score. Not before the
-  first time through, and never with Loop off. It follows the "Count-in before each repeat" switch under Practice.
+  first time through, and never with Loop off. It follows the "Count-in before each repeat" switch under Sound.
+- Loops are set only on the score, by dragging, and with the Loop button. The user had the plus and minus controls for start and end,
+  the speed trainer and the trouble spots removed, to give the score more room. (`spot:` lines in `score.txt` are now unused.)
 - Loop on with nothing chosen gives 2 measures from the current one.
 - No boxes, bands or coloured notes (the marks of a check are the one exception). Music outside the loop is blurred; the loop is sharp in normal black and grey.
 - The dotted edge line shows only while an edge is being moved.
@@ -89,7 +91,7 @@ Verovio, adds sound) → `dist/index.html`.
   hint on the right. No beat counter. The metronome button is beside Tap, with the tempo controls.
 - One slim black menu bar: title, place slider with ‹ and › (one measure back or on), Hear, player, Loop. The slider only moves through the piece; loops are
   made and adjusted on the score. No section buttons or labels (`section:` lines in `score.txt` are unused by the player).
-- Every opening starts at measures 1 to 4, Loop off, 100 bpm. Volumes, rhythm, hands and trouble spots are remembered.
+- Every opening starts at measures 1 to 4, Loop off, 100 bpm. Volumes, rhythm and hands are remembered.
 - RH and LH beside each staff switch that hand off (silent, faded). If it is your own hand and Hear is "Other part",
   Hear changes to "Both" so the remaining hand sounds; switching it on again restores Hear.
 - Start page: crochet and piano for Primo, an original glowing cavern with a lone pianist for Secondo. Artwork is our own;
@@ -99,17 +101,17 @@ Verovio, adds sound) → `dist/index.html`.
 - An accidental holds for the whole measure. Fingerings and pencil marks are left out.
 
 ## Still open, from a design review
-1. Panels (Rhythm, Practice, Sound) should slide over the score instead of shrinking it.
+1. Panels (Rhythm, Sound) should slide over the score instead of shrinking it.
 2. Name the Hear buttons: Secondo / Both / Me for Primo, Primo / Both / Me for Secondo.
-3. Save tempo, loop and spots separately for Primo and Secondo. It matters only if they share one iPad: ask.
-4. The speed trainer should switch Loop on by itself; Undo for deleted spots and replaced loops.
+3. Save tempo and loop separately for Primo and Secondo. It matters only if they share one iPad: ask.
+4. Undo for replaced loops.
 5. With Metronome selected, the Rhythm panel should show only click volume and accent.
-6. Rename "Practice" to "Loop & speed", add a Home Screen icon.
+6. Add a Home Screen icon.
 
 Decided against: blue and berry part colours, a headline font. Parked: progress and rewards, phone and Chromebook
 layouts, keyboard shortcuts.
 
-## In progress: "Check my playing"
+## In progress: Test Me
 The app listens to the student and marks the notes on the score. Everything about it, the decisions, how it works, what was learned
 on the user's piano, results and open questions, is in **`docs/LISTENING.md`**. Read that before changing it.
 

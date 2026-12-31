@@ -20,7 +20,6 @@ await p.waitForTimeout(900);await p.mouse.move(R-60,Y);await p.waitForTimeout(60
 await p.click('#play');await p.waitForTimeout(700);s=await st();ok(n+' play brings the loop start back',s.x<=await p.evaluate(()=>duet.G.m[1].cx)+1);await p.click('#play');
 // slider
 await p.evaluate(()=>{duet.S.loop=false;duet.setLoop(0,8,false)});await p.locator('#pos').fill('90');await p.waitForTimeout(350);ok(n+' slider goes to 90',(await st()).m=='90'&&!(await st()).loop);const vv=(await st()).x;await p.mouse.click(await X(4*90+1)+4,Y);await p.waitForTimeout(350);s=await st();ok(n+' tap moves playhead, page still',s.m=='91'&&Math.abs(s.x-vv)<1,s.m);
-await p.locator('[data-tab=practice]:visible').click();await p.click('.spot button');await p.click('[data-step=ab] button:last-child');await p.click('[data-step=ab] button:last-child');await p.click('[data-step=bb] button:first-child');s=await st();ok(n+' beat steppers',s.a==98&&s.b==103,[s.a,s.b]);await p.click('#save');ok(n+' beat spot saved',(await p.locator('.spot').count())==2);await p.waitForTimeout(300);await p.screenshot({path:O+'g'+n+'3.png'});
 await b.close()}));
 const[b,p]=await open('S',1180,820,()=>localStorage.setItem('duet:kozeluh-sonata-1',JSON.stringify({bpm:160,loop:true,a:98,b:102,countIn:1,metro:false})));await p.click('#play');await p.waitForTimeout(9500);
 const L=await p.evaluate(()=>duet.log),c=L.filter(x=>x[0]=='c'),k=L.filter(x=>x[0]=='n'),B=60/160,z=c[0][1];const nb=[...new Set(k.map(x=>Math.round((x[1]-z)/B*2)/2))];
