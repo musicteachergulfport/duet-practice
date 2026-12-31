@@ -80,10 +80,13 @@ Verovio, adds sound) → `dist/index.html`.
 - The rail is above Primo when you play Primo and below Secondo when you play Secondo.
 
 **Screen**
-- One finger loops, two fingers scroll. The page comes to rest on a measure and, when stopped, Play starts there. While
-  playing, scrolling is only a look ahead or back: on release the page returns to the music. Scrolling never changes the loop.
-- Coming to rest on a measure must be gentle (`comeToRest`): it goes on at the fingers' speed, or eases away from standing, takes half a
-  second or more, and never turns back against a moving finger. The user found the earlier quick snap jarring.
+- One finger loops, two fingers scroll. The page comes to rest on a **beat** (the user asked for beats, not measures) and, when stopped, Play
+  starts on that beat. While playing, scrolling is only a look: the page returns to the music when the fingers lift. Scrolling never changes the loop.
+- Movement must be truly smooth; the user twice found it jarring. The music is one long film (`G.film`) behind a window (`G.clip`), and moving it is
+  only a CSS transform (`slide`). Never change the viewBox or the size of the score to scroll: that redraws everything on every frame.
+  The notes keep their size while scrolling and at page turns. `comeToRest` is a spring that takes over the speed of the fingers and
+  never turns back. The play bar is hidden while the fingers scroll. Page turns glide (`turn`); far jumps fade instead of rushing past.
+- `G.win.getScreenCTM` is our own `screen()`: Safari has been known to leave CSS transforms out of its answer.
 - The other part is grey; mine is black. Black lacquer surround, white page, crimson for the loop.
 - Playing hides everything except score, measure number, tempo, metronome, Pause and repeat count.
 - Measure numbers over the music are small and only where the printed score starts a new line (`systems:` in
