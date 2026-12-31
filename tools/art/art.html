@@ -1,0 +1,87 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#333"><canvas id="crochet" width="1000" height="860"></canvas><canvas id="cavern" width="1000" height="860"></canvas>
+<script>
+/* Original start-page art, drawn in code. tools/art/render.js saves each canvas in the score's folder. */
+let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*R(),TAU=Math.PI*2;
+const shade=(h,k)=>{const n=parseInt(h.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(k>0?v+(255-v)*k:v*(1+k))));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+
+/* ---------- crochet and piano ---------- */
+{const c=crochet.getContext('2d'),W=1000,H=860;c.lineCap=c.lineJoin='round';
+// one strand of yarn: shadow, body, light, then the twist of the ply
+function yarn(pts,w,col,sh=true){const path=()=>{c.beginPath();c.moveTo(...pts[0]);for(let i=1;i<pts.length-1;i++){const m=[(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2];c.quadraticCurveTo(...pts[i],...m)}c.lineTo(...pts.at(-1))};
+ c.save();if(sh){c.shadowColor='#1a0c08aa';c.shadowBlur=w*.7;c.shadowOffsetY=w*.35}c.strokeStyle=shade(col,-.38);c.lineWidth=w;path();c.stroke();c.restore();
+ c.strokeStyle=col;c.lineWidth=w*.76;path();c.stroke();c.save();c.translate(-w*.1,-w*.13);c.strokeStyle=shade(col,.22);c.lineWidth=w*.36;path();c.stroke();c.setLineDash([w*.12,w*.42]);c.strokeStyle=shade(col,-.2);c.globalAlpha=.55;c.lineWidth=w*.62;c.lineCap='butt';path();c.stroke();c.restore()}
+// a tall stitch: a post with a V on top
+function stitch(x,y,x2,y2,w,col){const a=Math.atan2(y2-y,x2-x),n=[-Math.sin(a),Math.cos(a)],l=Math.hypot(x2-x,y2-y);yarn([[x,y],[x+(x2-x)*.5+n[0]*w*.12,y+(y2-y)*.5+n[1]*w*.12],[x2,y2]],w,col);
+ for(const s of[-1,1])yarn([[x2-Math.cos(a)*l*.12,y2-Math.sin(a)*l*.12],[x2+n[0]*w*.55*s,y2+n[1]*w*.55*s]],w*.62,col,false)}
+function granny(cx,cy,s,cols){const u=s/2,th=u/4.6;c.save();c.translate(cx,cy);
+ for(let i=0;i<12;i++){const a=i/12*TAU;stitch(Math.cos(a)*th*.42,Math.sin(a)*th*.42,Math.cos(a)*th*1.25,Math.sin(a)*th*1.25,th*.46,cols[0])}
+ c.strokeStyle=shade(cols[0],-.5);c.lineWidth=th*.12;c.beginPath();c.arc(0,0,th*.3,0,TAU);c.stroke();
+ for(let k=1;k<4;k++){const r0=th*(k+.28),r1=th*(k+1.18),col=cols[k];for(let q=0;q<4;q++){c.save();c.rotate(q*Math.PI/2);
+   for(let g=0;g<=k;g++){const m=-r1+ (g+.0)*(2*r1/(k+1))+r1/(k+1);for(const d of[-1,0,1]){const x=m+d*th*.4;stitch(x*.93,-r0,x,-r1,th*.43,col)}}
+   stitch(r0*.93,-r0*.93,r1*.98,-r1*.98,th*.5,col);c.restore()}}
+ const e=u*.965;for(let q=0;q<4;q++){c.save();c.rotate(q*Math.PI/2);for(let i=0;i<13;i++){const x=-e+(i+.5)*2*e/13;yarn([[x-th*.2,-e+th*.12],[x,-e-th*.12],[x+th*.24,-e+th*.1]],th*.34,cols[4],i%2==0)}c.restore()}c.restore()}
+// piano: fallboard shadow, keys, front rail
+const KY=430,KB=690;let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#4a2a1e');g.addColorStop(1,'#1d0e0a');c.fillStyle=g;c.fillRect(0,0,W,H);
+const kw=1000/13;for(let i=0;i<13;i++){const x=i*kw;g=c.createLinearGradient(0,KY-60,0,KB);g.addColorStop(0,'#b9a994');g.addColorStop(.35,'#f1e8d8');g.addColorStop(.94,'#fffaf0');g.addColorStop(1,'#d8cbb6');c.fillStyle=g;c.beginPath();c.roundRect(x+1.5,KY-80,kw-3,KB-KY+80,[0,0,8,8]);c.fill();c.fillStyle='#6b4b3a55';c.fillRect(x+kw-4,KY-60,2.5,KB-KY+50)}
+[0,1,3,4,5,7,8,10,11,12].forEach(i=>{const x=(i+1)*kw-22;if(x>W)return;c.save();c.shadowColor='#0008';c.shadowBlur=14;c.shadowOffsetX=7;c.shadowOffsetY=6;g=c.createLinearGradient(x,0,x+44,0);g.addColorStop(0,'#3a3130');g.addColorStop(.25,'#14100f');g.addColorStop(1,'#070505');c.fillStyle=g;c.beginPath();c.roundRect(x,KY-80,44,236,[0,0,6,6]);c.fill();c.restore();c.fillStyle='#ffffff20';c.beginPath();c.roundRect(x+7,KY-70,28,205,5);c.fill()});
+g=c.createLinearGradient(0,KB,0,H);g.addColorStop(0,'#6b3a27');g.addColorStop(.06,'#9a5b3c');g.addColorStop(.12,'#51291b');g.addColorStop(1,'#1c0c08');c.fillStyle=g;c.fillRect(0,KB,W,H-KB);
+for(let i=0;i<70;i++){c.strokeStyle=`rgba(${R()<.5?'20,8,4':'170,100,66'},${rr(.05,.16)})`;c.lineWidth=rr(.6,2.4);const y=rr(KB+16,H);c.beginPath();c.moveTo(0,y);c.bezierCurveTo(300,y+rr(-9,9),650,y+rr(-9,9),W,y+rr(-6,6));c.stroke()}
+// blanket of granny squares, draped over the back of the keys
+const P={rose:'#c4637a',blush:'#e8b4b0',cream:'#f3e6cf',sage:'#8fa889',teal:'#3f7f83',gold:'#d9a441',plum:'#7a3f5d'};
+const sets=[['gold','blush','rose','plum'],['cream','sage','teal','rose'],['rose','cream','gold','teal'],['gold','teal','cream','plum'],['blush','rose','plum','gold'],['cream','gold','rose','sage'],['plum','blush','sage','teal'],['gold','cream','blush','rose'],['teal','gold','cream','sage'],['rose','blush','teal','plum']].map(a=>[...a,'cream'].map(k=>P[k]));
+c.save();c.shadowColor='#1a0a06cc';c.shadowBlur=34;c.shadowOffsetY=20;c.fillStyle='#38201a';c.beginPath();c.moveTo(-20,-20);c.lineTo(W+20,-20);c.lineTo(W+20,425);c.quadraticCurveTo(500,470,-20,425);c.fill();c.restore();
+const S=208,dip=x=>18*Math.sin(x/W*Math.PI)+4*Math.sin(x/90);let n=0;for(let r=0;r<2;r++)for(let i=0;i<5;i++){const x=-20+S/2+i*S,y=S/2+r*S-8;granny(x,y+dip(x)*(r?1:.5),S*1.0,sets[(n++*3+r)%10])}
+// scalloped shell edge
+for(let i=0;i<14;i++){const x=(i+.5)*W/14,y=404+dip(x)+6;for(let k=0;k<7;k++){const a=Math.PI*(.06+.88*k/6);stitch(x+Math.cos(a)*7,y+Math.sin(a)*5,x+Math.cos(a)*33,y+Math.sin(a)*37,11,P.rose)}
+ for(let k=0;k<8;k++){const a=Math.PI*(.02+.96*k/7);yarn([[x+Math.cos(a-.12)*41,y+Math.sin(a-.12)*45],[x+Math.cos(a)*47,y+Math.sin(a)*51],[x+Math.cos(a+.12)*41,y+Math.sin(a+.12)*45]],7,P.cream)}}
+// ball of yarn, a loose strand and the hook
+const strand=[[770,640],[700,690],[610,655],[520,600],[430,640],[330,668],[215,625],[160,560],[205,505]];yarn(strand,13,P.teal);
+const bx=828,by=592,br=98;c.save();c.shadowColor='#0009';c.shadowBlur=34;c.shadowOffsetY=20;c.shadowOffsetX=10;g=c.createRadialGradient(bx-30,by-36,10,bx,by,br);g.addColorStop(0,'#5fa3a5');g.addColorStop(1,'#1d4a4e');c.fillStyle=g;c.beginPath();c.arc(bx,by,br,0,TAU);c.fill();c.restore();
+c.save();c.beginPath();c.arc(bx,by,br+2,0,TAU);c.clip();for(const[rot,off]of[[.5,0],[-.75,1],[1.5,2],[-.1,3]])for(let i=-7;i<=7;i++){if(off&&Math.abs(i)>4)continue;const q=[];for(let k=0;k<=12;k++){const u=-1.02+2.04*k/12,v=i*12+ (1-u*u)*20*(off%2?-1:1),x=u*Math.sqrt(Math.max(0,1-(i*12/br)**2))*br,ca=Math.cos(rot),sa=Math.sin(rot);q.push([bx+x*ca-v*sa,by+x*sa+v*ca])}yarn(q,12.5,P.teal)}
+g=c.createRadialGradient(bx-34,by-40,20,bx,by,br+4);g.addColorStop(0,'#ffffff30');g.addColorStop(.55,'#0000');g.addColorStop(1,'#04181caa');c.fillStyle=g;c.fillRect(bx-110,by-110,220,220);c.restore();
+c.save();c.translate(205,505);c.rotate(.42);c.shadowColor='#0009';c.shadowBlur=14;c.shadowOffsetY=12;g=c.createLinearGradient(0,-9,0,9);g.addColorStop(0,'#fff3d0');g.addColorStop(.4,'#d8a24a');g.addColorStop(1,'#7d4f1a');c.fillStyle=g;c.beginPath();c.moveTo(-14,-4);c.quadraticCurveTo(-24,-9,-24,0);c.quadraticCurveTo(-22,8,-10,7);c.lineTo(300,9);c.quadraticCurveTo(312,0,300,-9);c.lineTo(6,-7);c.lineTo(0,2);c.lineTo(-9,2);c.closePath();c.fill();c.restore();
+yarn([[196,520],[190,494],[212,486],[226,508]],13,P.teal);
+// warm lamplight
+g=c.createRadialGradient(280,60,40,420,330,860);g.addColorStop(0,'#ffd99a3a');g.addColorStop(.45,'#0000');g.addColorStop(1,'#120503bb');c.fillStyle=g;c.fillRect(0,0,W,H)}
+
+/* ---------- a cavern with a lone pianist (original scene) ---------- */
+{const c=cavern.getContext('2d'),W=1000,H=860;seed=41;let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a1730');g.addColorStop(.45,'#28557c');g.addColorStop(.72,'#1c4162');g.addColorStop(1,'#050a14');c.fillStyle=g;c.fillRect(0,0,W,H);
+const glow=(x,y,r,col)=>{const q=c.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col);q.addColorStop(1,col.slice(0,7)+'00');c.fillStyle=q;c.fillRect(x-r,y-r,2*r,2*r)};
+glow(560,330,480,'#a5dcec88');glow(560,250,220,'#e4faff66');
+const mist=(y,a)=>{for(let i=0;i<9;i++){c.save();c.translate(rr(0,W),y+rr(-20,20));c.scale(1,.22);glow(0,0,rr(200,340),'#9fd3e6'+a);c.restore()}};
+// rock layers: roof with hanging stone, floor with pillars
+function layer(col,roof,floor,rough,open){for(const up of[1,0]){c.fillStyle=col;c.beginPath();c.moveTo(-10,up?-10:H+10);let x=-10;while(x<W+30){const k=Math.abs(x-560)/560,base=up?roof*(.45+k*open):floor-(k**2.2)*180*open,sp=R()<.36?rr(.4,1)*rough:rr(0,.18)*rough,w=rr(16,48);c.lineTo(x,up?base:H-(H-base));c.quadraticCurveTo(x+w*.42,up?base+sp*.35:base-sp*.2,x+w*.5,up?base+sp:base-sp*.55);c.quadraticCurveTo(x+w*.58,up?base+sp*.35:base-sp*.2,x+w,base+rr(-6,6));x+=w}c.lineTo(W+30,up?-10:H+10);c.fill()}}
+layer('#3f7496',110,600,120,.9);
+// far arches and columns
+c.fillStyle='#366888';for(const[x,w,t]of[[250,34,250],[370,26,300],[735,28,290],[850,38,240]]){c.beginPath();c.moveTo(x-w*1.5,660);c.quadraticCurveTo(x-w*.4,520,x-w*.5,t+40);c.quadraticCurveTo(x-w*1.4,t-40,x-w*3,t-90);c.lineTo(x+w*3,t-90);c.quadraticCurveTo(x+w*1.4,t-40,x+w*.5,t+40);c.quadraticCurveTo(x+w*.4,520,x+w*1.5,660);c.fill()}
+mist(560,'3c');layer('#22506f',150,650,170,1.15);mist(620,'34');
+// shafts of light
+c.save();c.globalCompositeOperation='screen';for(const[x,w,a]of[[470,60,.16],[590,110,.2],[720,46,.12]]){g=c.createLinearGradient(0,0,0,640);g.addColorStop(0,`rgba(200,240,250,${a})`);g.addColorStop(1,'rgba(200,240,250,0)');c.fillStyle=g;c.beginPath();c.moveTo(x,-10);c.lineTo(x+w,-10);c.lineTo(x+w*1.9-60,650);c.lineTo(x-w*.9-60,650);c.fill()}c.restore();
+layer('#11304a',120,700,150,1.5);
+// the ledge
+const D='#060d18';c.fillStyle=D;c.beginPath();c.moveTo(-10,H+10);c.lineTo(-10,690);c.bezierCurveTo(120,650,210,668,330,648);c.bezierCurveTo(520,630,700,640,800,652);c.bezierCurveTo(880,662,930,690,1010,680);c.lineTo(1010,H+10);c.fill();
+// grand piano in silhouette
+glow(470,470,260,'#ffb8544d');c.fillStyle=D;
+c.beginPath();c.moveTo(452,556);c.lineTo(452,520);c.lineTo(476,512);c.lineTo(760,512);c.quadraticCurveTo(778,516,776,540);c.quadraticCurveTo(774,556,750,560);c.lineTo(440,566);c.lineTo(440,556);c.fill();
+c.beginPath();c.moveTo(500,514);c.quadraticCurveTo(560,400,716,356);c.quadraticCurveTo(772,346,778,386);c.quadraticCurveTo(784,440,764,514);c.lineTo(752,514);c.quadraticCurveTo(768,440,760,398);c.quadraticCurveTo(752,372,716,380);c.quadraticCurveTo(590,420,528,514);c.fill();c.globalAlpha=.82;c.beginPath();c.moveTo(520,514);c.quadraticCurveTo(590,410,716,374);c.quadraticCurveTo(764,368,766,410);c.lineTo(756,514);c.fill();c.globalAlpha=1;
+c.lineWidth=5;c.strokeStyle=D;c.beginPath();c.moveTo(640,512);c.lineTo(668,404);c.stroke();
+for(const x of[474,610,742]){c.beginPath();c.moveTo(x-9,558);c.lineTo(x+9,558);c.lineTo(x+4,650);c.lineTo(x-4,650);c.fill()}c.fillRect(556,560,5,74);c.fillRect(570,560,5,74);c.fillRect(546,630,40,7);
+c.beginPath();c.moveTo(492,514);c.lineTo(512,470);c.lineTo(518,472);c.lineTo(504,514);c.fill();
+// bench and pianist: a person with loose curls and a long amber scarf
+c.fillRect(338,582,84,10);c.fillRect(346,590,7,62);c.fillRect(408,590,7,62);
+c.beginPath();c.moveTo(352,584);c.bezierCurveTo(344,520,350,478,378,466);c.bezierCurveTo(404,462,412,490,410,520);c.lineTo(414,566);c.lineTo(462,574);c.quadraticCurveTo(474,580,470,594);c.lineTo(478,640);c.lineTo(500,646);c.lineTo(500,652);c.lineTo(462,652);c.lineTo(450,596);c.lineTo(370,592);c.fill();
+c.lineWidth=15;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(390,488);c.lineTo(414,536);c.lineTo(458,544);c.stroke();
+c.beginPath();c.ellipse(398,438,20,24,.2,0,TAU);c.fill();for(let i=0;i<16;i++){const a=2.1+i/16*3.4;c.beginPath();c.arc(393+Math.cos(a)*19,431+Math.sin(a)*20,rr(8,12),0,TAU);c.fill()}
+c.strokeStyle='#d98a2b';c.lineWidth=12;c.beginPath();c.moveTo(380,464);c.quadraticCurveTo(396,472,410,464);c.stroke();c.lineWidth=9;c.beginPath();c.moveTo(380,466);c.bezierCurveTo(340,470,330,505,290,494);c.bezierCurveTo(266,488,256,506,236,504);c.stroke();c.strokeStyle='#f7bd62';c.lineWidth=3;c.beginPath();c.moveTo(384,461);c.quadraticCurveTo(396,467,408,460);c.moveTo(376,463);c.bezierCurveTo(340,466,328,500,292,490);c.stroke();
+// lantern on the piano
+glow(566,484,170,'#ffc46a99');glow(566,484,46,'#fff0c8ff');c.fillStyle='#fff6da';c.beginPath();c.ellipse(566,487,8,13,0,0,TAU);c.fill();c.strokeStyle=D;c.lineWidth=4;c.strokeRect(551,466,30,42);c.beginPath();c.moveTo(547,466);c.lineTo(566,450);c.lineTo(585,466);c.fillStyle=D;c.fill();c.beginPath();c.arc(566,446,6,0,TAU);c.stroke();
+c.strokeStyle='#ffc77a';c.lineWidth=3;c.globalAlpha=.8;c.beginPath();c.moveTo(416,430);c.quadraticCurveTo(420,442,414,454);c.moveTo(452,519);c.lineTo(476,511);c.lineTo(548,511);c.stroke();c.globalAlpha=1;
+// glowing bell flowers and ferns
+function fern(x,y,h,lean,col){c.strokeStyle=col;c.lineCap='round';for(let k=0;k<=1;k+=.05){const px=x+lean*k*k,py=y-h*k,l=(1-k)*h*.32+3;c.lineWidth=2.6;c.beginPath();c.moveTo(px,py);c.quadraticCurveTo(px-l*.6,py-l*.5,px-l,py+l*.12);c.moveTo(px,py);c.quadraticCurveTo(px+l*.6,py-l*.5,px+l,py+l*.12);c.stroke()}c.lineWidth=3.5;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+lean*.2,y-h*.6,x+lean,y-h);c.stroke()}
+function bell(x,y,h,lean){const X=x+lean,Y=y-h;c.strokeStyle='#0d2a3a';c.lineWidth=5;c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x,y-h*.7,X-lean*.5,Y-26,X,Y);c.stroke();glow(X,Y+16,78,'#5ff0e077');c.fillStyle='#a8fff2';c.beginPath();c.moveTo(X-5,Y);c.quadraticCurveTo(X-9,Y+20,X-17,Y+30);c.quadraticCurveTo(X,Y+23,X+17,Y+30);c.quadraticCurveTo(X+9,Y+20,X+5,Y);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(X,Y+30,3.4,0,TAU);c.fill()}
+fern(860,668,130,40,'#1b5566');fern(905,684,170,-30,'#17485a');fern(160,668,120,-34,'#1b5566');bell(830,660,96,-22);bell(884,672,140,20);bell(935,684,88,26);bell(118,676,116,24);bell(182,664,74,-20);bell(64,684,160,-10);bell(238,662,46,14);
+// foreground framing
+c.fillStyle='#03070e';c.beginPath();c.moveTo(-10,-10);c.lineTo(170,-10);c.bezierCurveTo(110,60,90,130,52,190);c.bezierCurveTo(36,330,40,430,-10,520);c.fill();c.beginPath();c.moveTo(1010,-10);c.lineTo(800,-10);c.bezierCurveTo(880,50,900,130,950,210);c.bezierCurveTo(976,330,966,440,1010,540);c.fill();
+for(let i=0;i<60;i++){const x=rr(60,940),y=rr(120,640),r=rr(1,2.8);glow(x,y,r*7,'#c9fbff55');c.fillStyle='#e8ffff';c.globalAlpha=rr(.4,.95);c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.globalAlpha=1}
+g=c.createLinearGradient(0,640,0,H);g.addColorStop(0,'#03070e00');g.addColorStop(.5,'#03070ecc');g.addColorStop(1,'#03070e');c.fillStyle=g;c.fillRect(0,640,W,H-640)}
+</script>

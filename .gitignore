@@ -5,3 +5,4 @@ review*.pdf
 __pycache__/
 *.zip
 sound-options/
+!scores/*/start-?.jpg

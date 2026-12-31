@@ -4,7 +4,7 @@
 usage: build_player.py scores/<piece> out.html      needs: pip install verovio
 Run score.py and make_piano.py first. Limits: two parts of two staves each, no key signature in the left margin.
 """
-import xml.etree.ElementTree as ET
+import base64, xml.etree.ElementTree as ET
 import json, re, sys
 from pathlib import Path
 import verovio
@@ -60,6 +60,9 @@ groups = [starter] + [[c for c in pj['clips'] if c['l'] == l and c not in starte
 dump = lambda x: json.dumps(x, separators=(',', ':'))
 piano = '<script>duetRoom(%s,%s)</script>\n' % (dump(pj['zones']), dump(pj['room'])) + '\n'.join('<script>duetClips(%s)</script>' % dump(g) for g in groups[:2]) + '\n<script>duetDrums(' + (root / 'player/drums.json').read_text() + ')</script>\n' + '\n'.join('<script>duetClips(%s)</script>' % dump(g) for g in groups[2:])
 page = (root / 'player/template.html').read_text()
+# optional start-page pictures, one for each part: start-<part>.jpg in the score's folder
+art = {k: base64.b64encode((d / f'start-{k}.jpg').read_bytes()).decode() for k in s['parts'] if (d / f'start-{k}.jpg').exists()}
+page = page.replace('%%ARTS%%', ''.join(art)).replace('%%ART%%', ''.join('.pick [data-v=%s]{background:linear-gradient(#0000 45%%,#000c 80%%),url(data:image/jpeg;base64,%s)}\n' % (k, v) for k, v in art.items()))
 for k, v in (('%%PIANO%%', piano), ('%%RHYTHMS%%', (root / 'player/rhythms.js').read_text()), ('%%TITLE%%', s['title']), ('%%SVG%%', svg), ('%%DATA%%', json.dumps(data, separators=(',', ':')).replace('</', '<\\/'))):
     assert page.count(k) >= 1, k
     page = page.replace(k, v)
