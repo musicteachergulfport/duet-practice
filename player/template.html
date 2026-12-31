@@ -362,7 +362,18 @@ function endDrag(ok){const d=ok&&draft;draft=null;G.hold=false;if(!d){ui();fit()
  if(T.on===true){if(T.pos<lo()||T.pos>=hi())jump(lo())}else{seek(S.a);G.hold=true;paint(S.a,-1);G.hold=false}fit()} // the page stays where it is
 function dragger(el,o){let g=null,raf=0;
  const loop=()=>{if(!g||!g.on)return;o.frame(g);raf=requestAnimationFrame(loop)};
- el.addEventListener('pointerdown',e=>{if(g||e.button||e.target.closest('.count,button,input'))return;e.preventDefault();if(o.press?.(e))return;g={e,x0:e.clientX,id:e.pointerId,mouse:e.pointerType=='mouse'};o.down(g);try{el.setPointerCapture(e.pointerId)}catch(_){}});
+ // a second finger turns the touch into scrolling, unless a loop is already well on its way
+ const pts=new Map,mid=()=>{let s=0;pts.forEach(x=>s+=x);return s/pts.size};let two=null;
+ el.addEventListener('pointerdown',e=>{if(e.pointerType!='touch')return;if(e.isPrimary){pts.clear();if(two){two=null;o.scroll.end(0)}}if(pts.size==2)return;pts.set(e.pointerId,e.clientX);if(pts.size<2)return;
+  if(g){if(g.on&&(performance.now()-g.t0>350||Math.abs(g.e.clientX-g.x0)>50))return;const q=g;g=null;cancelAnimationFrame(raf);if(q.on){el.style.cursor='';endDrag(false)}}
+  e.preventDefault();e.stopImmediatePropagation();pts.forEach((_,id)=>{try{el.setPointerCapture(id)}catch(_){}});two={x:mid(),t:performance.now(),v:0,on:false}});
+ el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,e.clientX);if(!two)return;const x=mid(),d=x-two.x,now=performance.now();if(!two.on){if(Math.abs(d)<6)return;two.on=true}
+  const dt=Math.max(4,now-two.t);two.v=two.v*.7+d/dt*300;two.x=x;two.t=now;o.scroll.move(d)});
+ const lift=e=>{if(!pts.delete(e.pointerId)||!two)return;const q=two;two=null;if(q.on)o.scroll.end(performance.now()-q.t>90?0:q.v)};
+ el.addEventListener('pointerup',lift);el.addEventListener('pointercancel',lift);
+ // two fingers on a trackpad, or a mouse wheel
+ let wt;el.addEventListener('wheel',e=>{e.preventDefault();if(g||two||e.ctrlKey)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(!d)return;o.scroll.move(-d*(e.deltaMode?30:1));clearTimeout(wt);wt=setTimeout(()=>{if(!g&&!two)o.scroll.end(0)},160)},{passive:false});
+ el.addEventListener('pointerdown',e=>{if(two||g||e.button||e.target.closest('.count,button,input'))return;e.preventDefault();if(o.press?.(e))return;clearTimeout(wt);o.scroll.end(0);g={e,x0:e.clientX,t0:performance.now(),id:e.pointerId,mouse:e.pointerType=='mouse'};o.down(g);try{el.setPointerCapture(e.pointerId)}catch(_){}});
  el.addEventListener('pointermove',e=>{if(!g){if(e.pointerType=='mouse')el.style.cursor=o.label?.(e)?'pointer':S.loop&&!e.target.closest('.count')&&o.hit(e,true)?'ew-resize':o.hand?.(e)?'pointer':'';return}if(e.pointerId!=g.id)return;g.e=e;if(!g.on&&Math.abs(e.clientX-g.x0)>=(g.mouse?4:8)){g.on=true;G.hold=true;cancelAnimationFrame(G.va);G.to=null;o.begin?.(g);el.style.cursor=g.grab?'ew-resize':'';g.last=performance.now();loop()}});
  const end=e=>{if(!g||e.pointerId!=g.id)return;const q=g;g=null;cancelAnimationFrame(raf);if(q.on){if(e.type=='pointerup'){q.e=e;q.end=true;o.frame(q)}endDrag(e.type=='pointerup');o.done?.(q)}else if(e.type=='pointerup'&&!(S.loop&&o.hit(q.e,q.mouse)))o.tap(q)};
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
@@ -376,7 +387,17 @@ function fit(){const q=plan();if(G.stack||(q&&q.r>1)){G.zoomed=false;paint(T.vie
 function dragScore(v){const ctm=()=>G.win.getScreenCTM(),rowOf=e=>{const m=ctm(),R=G.stack.rows;return R[clamp(Math.floor(((e.clientY-m.f)/m.d-G.top)/(G.bot-G.top)),0,R.length-1)]},X=e=>{const m=ctm(),x=(e.clientX-m.e)/m.a;if(!G.stack)return x;const o=rowOf(e);return clamp(o.x+x,o.x,o.r)};
  const hit=(e,mouse)=>{const m=ctm(),o=G.stack&&rowOf(e),y=(e.clientY-m.f)/m.d-(o?o.y:0),tol=y>G.bot-520||y<G.staff[0][0]-120?30:mouse?11:18,s=(t,end)=>{const x=bx(t),q=spot(x,end);return x<G.V.x-20||x>G.V.x+G.V.w+20||!q||(o&&q.y!=o.y)?1e9:Math.abs(m.e+q.x*m.a-e.clientX)},da=s(S.a),db=s(S.b,1);return Math.min(da,db)>tol?null:da<=db?'a':'b'};
  const hand=e=>{const m=ctm(),x=(e.clientX-m.e)/m.a-(G.stack?0:G.V.x),y=(e.clientY-m.f)/m.d-(G.stack?rowOf(e).y:0),s=G.staff;if(x>-60||x<-GUT||y<s[0][0]-500||y>s.at(-1)[1]+500)return null;let b=0;s.forEach((q,i)=>{if(Math.abs((q[0]+q[1])/2-y)<Math.abs((s[b][0]+s[b][1])/2-y))b=i});return SK[b]},label=e=>{const m=ctm();return(e.clientX-m.e)/m.a-(G.stack?0:G.V.x)<-900&&hand(e)};
- dragger($('stage'),{hit,hand,down(g){g.t=tAt(X(g.e));const x=X(g.e),a=bx(S.a),b=bx(S.b);if(S.loop&&b>=G.V.x-20&&a<=G.V.x+G.V.w+20){const k=pick(x,a,b);hold1(g,k,(k=='a'?a:b)-x,hit(g.e,g.mouse))}else{g.fix=clamp(Math.round(g.t/BEAT)*BEAT,0,N*LEN);g.off=0}},
+ /* Scrolling: the music follows the fingers and comes to rest on a measure. Stopped, the place moves along, so Play starts there. While playing it is only a look: the page returns to the music. */
+ let sc=null;const near=x=>{let b=0;G.m.forEach((m,i)=>{if(Math.abs(m.cx-x)<Math.abs(G.m[b].cx-x))b=i});return clamp(b+1,1,Math.max(1,N-G.n+1))},
+  place=ws=>{if(T.on||ws==sc.ws)return;sc.ws=ws;const t=(ws-1)*LEN;seek(t);paint(t,-1)},
+  begin=d=>{cancelAnimationFrame(G.va);G.to=null;G.hold=true;
+   if(G.stack){const q=G.stack.rows,n=baseN(),ws=clamp(d<0?q.at(-1).we-n+1:q[0].ws,1,N-n+1);unstack();G.n=n;setView(G.m[ws-1].cx,G.m[ws+n-2].r-G.m[ws-1].cx+20)} // rows of a long loop: go on from the end that is pulled in
+   sc={d:0,ws:near(G.V.x)}},
+  step=()=>{if(!sc)return;sc.f=0;const d=sc.d;sc.d=0;setView(G.V.x-d/ctm().a,G.V.w);place(near(G.V.x))},
+  scroll={move(d){if(!sc)begin(d);sc.d+=d;sc.f||=requestAnimationFrame(step)},
+   end(v){if(!sc)return;cancelAnimationFrame(sc.f);step();const x=G.V.x,go=clamp(-v*.3/ctm().a,-1.5*G.V.w,1.5*G.V.w),ws=near(x+go),n=viewN();
+    if(!T.on){windowAt(ws,n,v?420:240);place(ws)}sc=null;G.hold=false;paint(T.view||0,G.pb,G.pc)}};
+ dragger($('stage'),{hit,hand,scroll,down(g){g.t=tAt(X(g.e));const x=X(g.e),a=bx(S.a),b=bx(S.b);if(S.loop&&b>=G.V.x-20&&a<=G.V.x+G.V.w+20){const k=pick(x,a,b);hold1(g,k,(k=='a'?a:b)-x,hit(g.e,g.mouse))}else{g.fix=clamp(Math.round(g.t/BEAT)*BEAT,0,N*LEN);g.off=0}},
   frame(g){const now=performance.now(),dt=Math.min(.05,(now-g.last)/1000);g.last=now;const m=ctm(),L=m.e+G.V.x*m.a,R=m.e+(G.V.x+G.V.w)*m.a,c=g.e.clientX,z=34,go=c-g.x0,pull=(d,room,past)=>{const th=clamp(room*.3,4,14);return d>th?clamp(Math.min(past,d-th)/clamp(room-th-3,8,60),0,1):0},p=G.stack?0:c>R-z?pull(go,innerWidth-g.x0,c-R+z):c<L+z&&G.V.x>G.m[0].cx+1?-pull(-go,g.x0,L+z-c):0; // pull outwards at an edge and the music glides on, gently at first
    if(p&&!g.end)reach(p,Math.abs(p)*10000*dt,bx(g.fix));settle(g);stretch(g,X(g.e)+(g.end&&g.ease?0:g.off),BEAT)},
   label,press(e){const k=label(e);if(k)setHand(k);return !!k},
@@ -409,7 +430,7 @@ function drawSpots(){const c=$('spots');c.replaceChildren();S.spots.forEach((s,i
 {const g=$('rgrid');[{id:'click',name:'Metronome',from:'plain click'},...(LEN==4?RHYTHMS:[])].forEach(r=>{const b=document.createElement('button');b.dataset.id=r.id;b.innerHTML='<span></span><small></small>';b.firstChild.textContent=r.name;b.lastChild.textContent=r.from;b.onclick=()=>{S.rhythm=r.id;S.metro=true;ui();if(!T.on)sample()};g.append(b)})}
 function drawRhythm(){const r=rhythm();$$('#rgrid button').forEach(b=>{const on=b.dataset.id==(r?.id||'click');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('rname').textContent=r?'Instruments':'Metronome';const c=$('chips');c.replaceChildren();if(!r){c.append('Click volume and the beat 1 accent are under Sound.');return}
  r.parts.forEach(p=>{const m=S.mute[r.id]||[],off=m.includes(p.n),b=document.createElement('button');b.className='btn '+(off?'off':'on');b.textContent=p.n;b.setAttribute('aria-pressed',!off);b.onclick=()=>{S.mute={...S.mute,[r.id]:off?m.filter(x=>x!=p.n):[...m,p.n]};ui();if(!T.on)sample()};c.append(b)})}
-function info(){const e=$('info');if(draft)return;e.classList.remove('hint');e.replaceChildren();if(tip){const b=document.createElement('b');b.textContent=tip[0];e.append(b);if(tip[1])e.append('. '+tip[1]);return}e.classList.toggle('hint',!S.loop);if(!S.loop){e.append('Drag over music to loop it. Tap RH or LH to mute a hand');return}const b=document.createElement('b');b.textContent='Loop '+label(S.a,S.b);const r=T.on?(T.rs||1):0,k=S.every,cap=S.bpm<GOAL?GOAL:HIGH;e.append(b);
+function info(){const e=$('info');if(draft)return;e.classList.remove('hint');e.replaceChildren();if(tip){const b=document.createElement('b');b.textContent=tip[0];e.append(b);if(tip[1])e.append('. '+tip[1]);return}e.classList.toggle('hint',!S.loop);if(!S.loop){e.append('Drag to loop, two fingers to scroll. Tap RH or LH to mute a hand');return}const b=document.createElement('b');b.textContent='Loop '+label(S.a,S.b);const r=T.on?(T.rs||1):0,k=S.every,cap=S.bpm<GOAL?GOAL:HIGH;e.append(b);
  if(r)e.append(S.trainer&&S.bpm<cap?`, repeat ${(r-1)%k+1} of ${k}`:`, repeat ${r}`);if(S.trainer){e.append(', ',S.bpm>=cap?'top speed reached':`then up to ${Math.min(cap,S.bpm+S.add)} bpm`)}}
 function ui(){const R=document.documentElement.style,me=S.me;rail();hands();if(me){R.setProperty('--me',`var(--${me})`);R.setProperty('--met',`var(--${me}t)`);P.forEach(p=>$$('.pt-'+p.id).forEach(e=>e.classList.toggle('g',p.id!=me)));$('vname').textContent=`${other(me).player||other(me).name} (virtual)`}
  $$('[data-set]').forEach(d=>[...d.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==String(S[d.dataset.set]))));

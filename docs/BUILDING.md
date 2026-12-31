@@ -51,6 +51,7 @@ Verovio, adds sound) → `dist/index.html`.
   lines and the blur all use them, so change positions there and nowhere else. `putLoop` draws, `focus` places the blur
   and dotted lines, `drawLoop` animates, `adjusting` shows the dotted lines for a moment.
 - Dragging a loop: `dragger` and `dragScore`.
+- Two-finger scrolling (also trackpad and mouse wheel): `dragger` spots it, `scroll` in `dragScore` moves the page.
 - Hands: `setHand`. Play view: the `playing` class on `#app`.
 - The place slider in the menu bar is a plain range input, `#pos`, one step per measure.
 - `window.duet` exposes these to the tests.
@@ -72,6 +73,8 @@ Verovio, adds sound) → `dist/index.html`.
 - The rail is above Primo when you play Primo and below Secondo when you play Secondo.
 
 **Screen**
+- One finger loops, two fingers scroll. The page comes to rest on a measure and, when stopped, Play starts there. While
+  playing, scrolling is only a look ahead or back: on release the page returns to the music. Scrolling never changes the loop.
 - The other part is grey; mine is black. Black lacquer surround, white page, crimson for the loop.
 - Playing hides everything except score, measure number, tempo, metronome, Pause and repeat count.
 - Measure numbers over the music are small and only where the printed score starts a new line (`systems:` in
