@@ -82,6 +82,8 @@ Verovio, adds sound) → `dist/index.html`.
 **Screen**
 - One finger loops, two fingers scroll. The page comes to rest on a measure and, when stopped, Play starts there. While
   playing, scrolling is only a look ahead or back: on release the page returns to the music. Scrolling never changes the loop.
+- Coming to rest on a measure must be gentle (`comeToRest`): it goes on at the fingers' speed, or eases away from standing, takes half a
+  second or more, and never turns back against a moving finger. The user found the earlier quick snap jarring.
 - The other part is grey; mine is black. Black lacquer surround, white page, crimson for the loop.
 - Playing hides everything except score, measure number, tempo, metronome, Pause and repeat count.
 - Measure numbers over the music are small and only where the printed score starts a new line (`systems:` in
