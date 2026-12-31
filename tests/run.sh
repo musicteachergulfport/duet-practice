@@ -9,7 +9,7 @@ if [ $# -gt 0 ] && [ "$1" != quick ]; then batch "$@"; else
  batch play-view loop-edges start-page one-hand
  batch long-loops count-in scheduler controls
  batch notes tempo-loops ending metronome
- batch rhythms marks offline scrolling repeat-count
+ batch rhythms marks offline scrolling repeat-count update
  if [ "$1" != quick ]; then for w in 1180 820; do timeout 170 node handles.js $w > out/handles-$w.log 2>&1 || echo "FAIL handles $w" >> out/handles-$w.log; done; fi
 fi
 echo "$(cat out/*.log | grep -c '^PASS') passed"; if grep -HE 'FAIL|ERR|Error|works: false' out/*.log; then exit 1; fi; echo "all good"

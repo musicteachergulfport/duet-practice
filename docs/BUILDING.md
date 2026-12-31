@@ -19,7 +19,8 @@ portrait) and on PCs (mouse), online or offline.
 4. Look: `node tests/screenshots.js`, then open `tests/out/k1.png` to `k4.png`. Always look before showing or uploading.
 5. Upload: `tools/deploy.sh "What changed"`. It commits, pushes `main` and `gh-pages`, and waits until the live
    page is identical to the build. GitHub sometimes queues for several minutes.
-6. Tell people to open the page, wait a few seconds and reload once: the first opening shows the saved offline copy.
+6. The first opening shows the saved offline copy. When the new version has been fetched (up to half a minute), a red
+   "New version ready: Update" button appears on the start page and above the score. It never shows while playing.
 
 A single file must stay under about 16 MB if it is also to be kept as a Claude artifact; it is now 15.9 MB, nearly all
 of it recordings. GitHub Pages itself has more room.
