@@ -4,8 +4,8 @@ Read this first in a new session. `README.md` covers adding a piece; this file c
 behind it, and how to change it safely.
 
 ## What it is
-A practice page for a piano duet: Koželuh, Sonata No. 1, Allegro (126 measures, 4/4, C major). Prue plays Primo,
-John plays Secondo. The student picks a part and the page plays the other. It runs on iPads (touch, landscape and
+A practice page for a piano duet: Koželuh, Sonata No. 1, Allegro (126 measures, 4/4, C major). The parts are called
+Primo and Secondo, with no names of people. The student picks a part and the page plays the other. It runs on iPads (touch, landscape and
 portrait) and on PCs (mouse), online or offline.
 
 - Live page: https://musicteachergulfport.github.io/duet-practice/ (served from the `gh-pages` branch)
@@ -69,7 +69,7 @@ Verovio, adds sound) → `dist/index.html`.
 - No boxes, bands or coloured notes. Music outside the loop is blurred; the loop is sharp in normal black and grey.
 - The dotted edge line shows only while an edge is being moved.
 - Inside a measure an edge falls midway between the printed notes or rests; at a measure boundary it is on the barline.
-- The rail is above Primo when Prue plays and below Secondo when John plays.
+- The rail is above Primo when you play Primo and below Secondo when you play Secondo.
 
 **Screen**
 - The other part is grey; mine is black. Black lacquer surround, white page, crimson for the loop.
@@ -84,7 +84,7 @@ Verovio, adds sound) → `dist/index.html`.
 - Every opening starts at measures 1 to 4, Loop off, 100 bpm. Volumes, rhythm, hands and trouble spots are remembered.
 - RH and LH beside each staff switch that hand off (silent, faded). If it is your own hand and Hear is "Other part",
   Hear changes to "Both" so the remaining hand sounds; switching it on again restores Hear.
-- Start page: crochet and piano for Prue, an original glowing cavern with a lone pianist for John. Artwork is our own;
+- Start page: crochet and piano for Primo, an original glowing cavern with a lone pianist for Secondo. Artwork is our own;
   no characters or scenes from games or films.
 
 **Notation**
@@ -92,8 +92,8 @@ Verovio, adds sound) → `dist/index.html`.
 
 ## Still open, from a design review
 1. Panels (Rhythm, Practice, Sound) should slide over the score instead of shrinking it.
-2. Name the Hear buttons: John / Both / Me for Prue, Prue / Both / Me for John.
-3. Save tempo, loop and spots separately for Prue and John. It matters only if they share one iPad: ask.
+2. Name the Hear buttons: Secondo / Both / Me for Primo, Primo / Both / Me for Secondo.
+3. Save tempo, loop and spots separately for Primo and Secondo. It matters only if they share one iPad: ask.
 4. The speed trainer should switch Loop on by itself; Undo for deleted spots and replaced loops.
 5. With Metronome selected, the Rhythm panel should show only click volume and accent.
 6. Rename "Practice" to "Loop & speed", add a Home Screen icon.

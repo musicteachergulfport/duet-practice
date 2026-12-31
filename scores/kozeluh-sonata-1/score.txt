@@ -10,8 +10,6 @@ staff S1: Secondo RH, bass
 staff S2: Secondo LH, bass
 part P: Primo = P1 P2
 part S: Secondo = S1 S2
-player P: Prue
-player S: John
 # first measure of every printed system, pages separated by |
 section: 1-8 Theme, soft
 section: 9-16 Theme, loud
