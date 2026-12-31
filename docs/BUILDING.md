@@ -73,8 +73,10 @@ Verovio, adds sound) → `dist/index.html`.
 
 **Screen**
 - The other part is grey; mine is black. Black lacquer surround, white page, crimson for the loop.
-- Playing hides everything except score, beat, tempo and Pause (plus measure number, metronome and repeat count).
-- One slim black menu bar: title, place slider, Hear, player, Loop. The slider only moves through the piece; loops are
+- Playing hides everything except score, measure number, tempo, metronome, Pause and repeat count.
+- The score gets the space: above it is only one thin line, with a small measure number on the left and the loop or a
+  hint on the right. No beat counter. The metronome button is beside Tap, with the tempo controls.
+- One slim black menu bar: title, place slider with ‹ and › (one measure back or on), Hear, player, Loop. The slider only moves through the piece; loops are
   made and adjusted on the score. No section buttons or labels (`section:` lines in `score.txt` are unused by the player).
 - Every opening starts at measures 1 to 4, Loop off, 100 bpm. Volumes, rhythm, hands and trouble spots are remembered.
 - RH and LH beside each staff switch that hand off (silent, faded). If it is your own hand and Hear is "Other part",
@@ -91,7 +93,7 @@ Verovio, adds sound) → `dist/index.html`.
 3. Save tempo, loop and spots separately for Prue and John. It matters only if they share one iPad: ask.
 4. The speed trainer should switch Loop on by itself; Undo for deleted spots and replaced loops.
 5. With Metronome selected, the Rhythm panel should show only click volume and accent.
-6. Rename "Practice" to "Loop & speed", shrink the large measure number, add a Home Screen icon.
+6. Rename "Practice" to "Loop & speed", add a Home Screen icon.
 
 Decided against: blue and berry part colours, a headline font. Parked: progress and rewards, phone and Chromebook
 layouts, keyboard shortcuts.

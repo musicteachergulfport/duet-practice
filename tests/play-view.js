@@ -16,7 +16,7 @@ const {open,ok,O}=require('./lib.js');
  ok(n+' dotted line only while adjusting',Math.max(...v0)==0&&Math.max(...v1)==1&&Math.max(...v2)==1&&Math.max(...v3)==0,JSON.stringify([v0,v1,v2,v3]));await p.screenshot({path:O+`fo${n}3.png`});
  // play view
  const H=()=>p.evaluate(()=>document.getElementById('score').clientHeight),h0=await H(),pb=()=>p.locator('#play').boundingBox(),b0=await pb();await p.click('#play');await p.waitForTimeout(1500);const h1=await H(),b1=await pb();
- const seen=await p.evaluate(()=>[...document.querySelectorAll('.top,.panel,#prev,[data-tab],[data-set]')].filter(e=>e.offsetWidth&&getComputedStyle(e).visibility!='hidden').length),keep=await p.evaluate(()=>['play','bpm','beats','metro','tap'].every(i=>document.getElementById(i).offsetWidth));await p.screenshot({path:O+`fo${n}4.png`});
- ok(n+' playing shows only the music, beat, tempo, Pause',!seen&&keep&&h1>h0&&b0.x==b1.x&&b0.y==b1.y,JSON.stringify([seen,keep,h0,h1]));
+ const seen=await p.evaluate(()=>[...document.querySelectorAll('.top,.panel,#prev,[data-tab],[data-set]')].filter(e=>e.offsetWidth&&getComputedStyle(e).visibility!='hidden').length),keep=await p.evaluate(()=>['play','bpm','mnum','metro','tap'].every(i=>document.getElementById(i).offsetWidth));await p.screenshot({path:O+`fo${n}4.png`});
+ ok(n+' playing shows only the music, measure, tempo, Pause',!seen&&keep&&h1>h0&&b0.x==b1.x&&b0.y==b1.y,JSON.stringify([seen,keep,h0,h1]));
  await p.click('#play');await p.waitForTimeout(500);ok(n+' pausing brings everything back',await H()==h0&&await p.locator('.top').isVisible());
  await b.close()}))})().catch(e=>console.log('FAIL',e.message))
