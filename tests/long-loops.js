@@ -5,5 +5,5 @@ for(const[a,e]of k){await p.evaluate(([a,e])=>duet.setLoop(a,e,true),[a,e]);awai
 if(n=='P'){await p.evaluate(()=>duet.setLoop(64,96,true));await p.waitForTimeout(450);const go=async(f,fe,t,te)=>{const A=await p.evaluate(a=>duet.at(...a),[f,fe]),B=await p.evaluate(a=>duet.at(...a),[t,te]);await p.mouse.move(A[0],A[2]);await p.mouse.down();await p.mouse.move(B[0],B[2],{steps:15});await p.waitForTimeout(40);await p.mouse.up();await p.waitForTimeout(400);return p.evaluate(()=>[duet.S.a,duet.S.b])};
 let s=await go(96,1,82,1);ok('P rows: end dragged up to another row',s[0]==64&&s[1]==82,s);s=await go(64,0,61,0);ok('P rows: start pulled into the measure before',s[0]==61&&s[1]==82,s);await p.screenshot({path:O+'fitPd.png'})}
 ok(n+' whole loop on screen, stopped and playing',!bad.length,bad);
-await p.evaluate(()=>duet.setLoop(8,12,true));await p.waitForTimeout(450);ok(n+' short loop goes back to full size',await p.evaluate(()=>duet.G.n)==(n=='L'?4:3));
+await p.evaluate(()=>duet.setLoop(8,12,true));await p.waitForTimeout(450);ok(n+' short loop goes back to full size',await p.evaluate(()=>duet.G.n)==4);
 await p.setViewportSize({width:h,height:w});await p.waitForTimeout(400);ok(n+' survives turning the iPad',await whole());await b.close()}))})().catch(e=>{console.log('FAIL',e.message);process.exit(1)})

@@ -6,7 +6,7 @@ cd "$(dirname "$0")"; mkdir -p out; rm -f out/*.log
 batch(){ for t in "$@"; do timeout 100 node $t.js > out/$t.log 2>&1 || echo "FAIL $t stopped early or timed out" >> out/$t.log & done; wait; }
 if [ $# -gt 0 ] && [ "$1" != quick ]; then batch "$@"; else
  batch dragging hands default-loop
- batch play-view-timeline loop-edges start-page one-hand
+ batch play-view loop-edges start-page one-hand
  batch long-loops count-in scheduler controls
  batch notes tempo-loops ending metronome
  batch rhythms marks offline

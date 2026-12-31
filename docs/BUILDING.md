@@ -50,9 +50,9 @@ Verovio, adds sound) → `dist/index.html`.
 - Loop: `edge`/`between` give the position of a beat boundary, `bx` any boundary. The rail, its end dots, the dotted
   lines and the blur all use them, so change positions there and nowhere else. `putLoop` draws, `focus` places the blur
   and dotted lines, `drawLoop` animates, `adjusting` shows the dotted lines for a moment.
-- Dragging: `dragger` is shared by the score (`dragScore`) and the timeline.
+- Dragging a loop: `dragger` and `dragScore`.
 - Hands: `setHand`. Play view: the `playing` class on `#app`.
-- Timeline: `frac` and `tOf` convert between time and position. Every section is equally wide.
+- The place slider in the menu bar is a plain range input, `#pos`, one step per measure.
 - `window.duet` exposes these to the tests.
 
 ## Decisions already made (please keep)
@@ -74,8 +74,9 @@ Verovio, adds sound) → `dist/index.html`.
 **Screen**
 - The other part is grey; mine is black. Black lacquer surround, white page, crimson for the loop.
 - Playing hides everything except score, beat, tempo and Pause (plus measure number, metronome and repeat count).
-- One timeline: tiles choose a section and leave Loop off; "Loop this" loops it. The rail under the tiles holds the
-  loop's handles, and a tap there goes to an exact measure.
+- One slim black menu bar: title, place slider, Hear, player, Loop. The slider only moves through the piece; loops are
+  made and adjusted on the score. No section buttons or labels (`section:` lines in `score.txt` are unused by the player).
+- Every opening starts at measures 1 to 4, Loop off, 100 bpm. Volumes, rhythm, hands and trouble spots are remembered.
 - RH and LH beside each staff switch that hand off (silent, faded). If it is your own hand and Hear is "Other part",
   Hear changes to "Both" so the remaining hand sounds; switching it on again restores Hear.
 - Start page: crochet and piano for Prue, an original glowing cavern with a lone pianist for John. Artwork is our own;

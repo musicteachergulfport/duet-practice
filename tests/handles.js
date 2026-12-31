@@ -1,8 +1,8 @@
 const {open,ok,O}=require('./lib.js');(async()=>{await Promise.all([[1180,820],[820,1180],[1600,900]].filter(z=>!process.argv[2]||z[0]==process.argv[2]).flatMap(z=>['a','b'].map(s=>[...z,s])).map(async([w,h,side])=>{const[br,p]=await open('S',w,h,`localStorage.setItem('duet:kozeluh-sonata-1',JSON.stringify({loop:true,a:32,b:40,countIn:0,bpm:120}))`);
 await p.emulateMedia({reducedMotion:'reduce'});const bad=[];let n=0;
-for(const [a,b] of [[32,40],[34,38],[32,60],[33,34]])for(const where of['grip','line','strip'])for(const miss of[-22,-12,0,12,22])for(const go of['jitter','out','in']){
-await p.evaluate(([a,b])=>{Object.assign(duet.S,{loop:true,a,b});},[a,b]);await p.evaluate(()=>document.querySelector('#map button').click());await p.evaluate(([a,b,s])=>{duet.setLoop(a,b,true);if(s=='b'&&b>a+16&&!duet.G.stack)duet.show(b)},[a,b,side]);await p.waitForTimeout(20);
-const q=await p.evaluate(([w,t,s])=>{const G=duet.G,m=G.win.getScreenCTM(),r=document.getElementById('ov').getBoundingClientRect();return w=='strip'?[r.left+(C=>{let i=0;while(i<14&&t>=C[i+1])i++;return(i+(t-C[i])/(C[i+1]-C[i]))/15})([0,8,16,26,32,40,48,56,68,76,84,94,100,108,118,126].map(v=>v*4))*r.width,r.bottom-8]:(q=>[q[0],q[w=='grip'?2:1]])(duet.at(t,s=='b'))},[where,side=='a'?a:b,side]);
+for(const [a,b] of [[32,40],[34,38],[32,60],[33,34]])for(const where of['grip','line'])for(const miss of[-22,-12,0,12,22])for(const go of['jitter','out','in']){
+await p.evaluate(([a,b])=>{Object.assign(duet.S,{loop:true,a,b});},[a,b]);await p.evaluate(()=>duet.go(0));await p.evaluate(([a,b,s])=>{duet.setLoop(a,b,true);if(s=='b'&&b>a+16&&!duet.G.stack)duet.show(b)},[a,b,side]);await p.waitForTimeout(20);
+const q=await p.evaluate(([w,t,s])=>{const G=duet.G,m=G.win.getScreenCTM(),q0=0;return (q=>[q[0],q[w=='grip'?2:1]])(duet.at(t,s=='b'))},[where,side=='a'?a:b,side]);
 if(w==820&&q[0]+miss>803)continue;/* outside the card */const x=q[0]+miss,sg=(side=='a'?-1:1)*(go=='in'?-1:1),d=go=='jitter'?3:where=='strip'?22:90;
 await p.mouse.move(x,q[1]);await p.mouse.down();for(let i=1;i<=5;i++){await p.mouse.move(Math.min(w-3,x+sg*d*i/5),q[1]);await p.waitForTimeout(12)}if(go=='out'&&side=='b'&&w==820&&where!='strip')await p.waitForTimeout(550);await p.mouse.up();
 const s=await p.evaluate(()=>[duet.S.a,duet.S.b]);n++;
