@@ -30,10 +30,12 @@ h1{font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overfl
 .info{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim);text-align:right}.info b{color:var(--ink)}
 .score{position:relative;flex:1;min-height:0}.score>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* the music is one long film behind a window; scrolling only slides it, so nothing is redrawn */
-.clip{position:absolute;overflow:hidden}.film{position:absolute;left:0;top:0;will-change:transform;transform-origin:0 0}.film>svg{position:absolute;left:0;top:0;display:block}.now{transition:opacity .25s}.now.away{opacity:0;transition-duration:.12s}
+.clip{position:absolute;overflow:hidden}.film{position:absolute;left:0;top:0;will-change:transform;transform-origin:0 0}.film>svg{position:absolute;left:0;top:0;display:block}.now{position:absolute;left:0;top:0;background:#121214;opacity:.13;will-change:transform;transition:opacity .25s}.now.away{opacity:0;transition-duration:.12s}
 /* the count before a repeat: large enough to read from the piano, see-through so the music stays readable */
 .big1{position:absolute;inset:0;z-index:2;display:grid;place-items:center;pointer-events:none;color:var(--loop);opacity:.34;font-size:min(56vh,60vw);font-weight:750;line-height:1}
-.pane{position:absolute;pointer-events:none;background:#fff8;-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));}.pane.off{display:none}
+.pane{position:absolute;pointer-events:none;background:#fff8;-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));transition:background .25s}.pane.off{display:none}
+/* Safari works the blur out again for every frame that moves, which halves the frame rate: while the page slides or a loop is dragged, a plain veil instead */
+.moving .pane,.adj .pane{background:#ffffffb8;-webkit-backdrop-filter:none;backdrop-filter:none;transition-duration:.1s}
 .edge{position:absolute;z-index:1;left:0;top:0;width:4px;overflow:hidden;pointer-events:none}.edge[hidden]{display:none}.edge::before{content:'';position:absolute;inset:-10px 0 0;background:radial-gradient(circle,var(--loop) 1.3px,#0000 1.8px) 0 0/4px 10px;animation:drift 1.4s linear infinite paused;will-change:transform}.edge{opacity:0;transition:opacity .35s}.adj .edge{opacity:1;transition-duration:.1s}.adj .edge::before{animation-play-state:running}.edge.up::before{animation-direction:reverse}@keyframes drift{to{transform:translateY(10px)}}@media(prefers-reduced-motion:reduce){.edge::before{animation:none}}
 .before{-webkit-mask-image:linear-gradient(270deg,#0000,#000 10px);mask-image:linear-gradient(270deg,#0000,#000 10px)}.after{-webkit-mask-image:linear-gradient(90deg,#0000,#000 10px);mask-image:linear-gradient(90deg,#0000,#000 10px)}
 .score text{font-family:-apple-system,"SF Pro Text",Inter,Arial,sans-serif}
@@ -284,7 +286,7 @@ function layout(){const root=$('raw').querySelector('svg'),strip=root.querySelec
  let top=1e9,bot=-1e9;ms.forEach(m=>{const b=box(m);top=Math.min(top,b.y);bot=Math.max(bot,b.y+b.height)});G.ext=[top,bot];rail();
  const mk=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};G.mk=mk;
  const v=mk('svg',{role:'img','aria-label':'Score'});v.append(defs);G.v=v;
- G.gut=mk('g',{},v);G.win=mk('svg',{});G.win.getScreenCTM=screen;G.clip=document.createElement('div');G.clip.className='clip';G.film=document.createElement('div');G.film.className='film';G.film.append(G.win);G.clip.append(G.film);G.cur=mk('rect',{class:'now',rx:115,width:230,opacity:.13},G.win);G.st=mk('g',{id:'strip',color:'#000'},G.win);G.st.append(sys);G.loop=mk('path',{fill:'var(--loop)'},G.win);G.grip=[0,1].map(()=>{const g=mk('g',{class:'grip'},G.win);g.append(mk('g'),mk('circle',{r:88,fill:'var(--loop)'}));return g});G.num=mk('g',{'font-size':400,'font-weight':700},G.win);
+ G.gut=mk('g',{},v);G.win=mk('svg',{});G.win.getScreenCTM=screen;G.clip=document.createElement('div');G.clip.className='clip';G.film=document.createElement('div');G.film.className='film';G.film.append(G.win);G.clip.append(G.film);G.cur=document.createElement('div');G.cur.className='now';G.film.prepend(G.cur);G.st=mk('g',{id:'strip',color:'#000'},G.win);G.st.append(sys);G.loop=mk('path',{fill:'var(--loop)'},G.win);G.grip=[0,1].map(()=>{const g=mk('g',{class:'grip'},G.win);g.append(mk('g'),mk('circle',{r:88,fill:'var(--loop)'}));return g});G.num=mk('g',{'font-size':400,'font-weight':700},G.win);
  $('score').append(v,G.clip);$('raw').remove();
  // small measure numbers only where the printed score has them, at the start of its lines (never at 1), just clear of the notes
  G.nums=G.m.map((m,i)=>{const t=mk('text',{},G.num);if(!i||!D.systems.includes(i+1))return t;const w=170*String(i+1).length,o=[G.m[i-1].el,m.el],
@@ -318,15 +320,19 @@ function hands(){const key=S.off.join();if(!G.m||G.hk==key)return;G.hk=key;SK.fo
 function clefAt(k,ws,at=0){let c=D.staves[k].clef;for(let i=0;i<ws;i++)(D.measures[i].c[k]||[]).forEach(x=>{if(i<ws-1||x.t<=Math.max(0,at-i*LEN)+1e-3)c=x.clef});return c}
 /* The visible stretch of music. It can start anywhere and keeps its scale while being dragged. */
 const calm=matchMedia('(prefers-reduced-motion: reduce)'),ease=k=>1-(1-k)**3;
-function setView(x,w){const M=G.m,X0=M[0].cx;x=clamp(x,X0,Math.max(X0,M[N-1].r+20-w));const old=G.V;G.V={x,w};let ws=1;while(ws<N&&M[ws-1].r<=x+60)ws++;let we=ws;while(we<N&&M[we].cx<x+w-30)we++;
+/* The music always fills the page from side to side: when its height sets the size of the notes, more measures come into view instead of blank paper. */
+const fill=w=>{const q=$('score'),h=q.clientHeight;return h?Math.max(w,q.clientWidth*(G.bot-G.top)/h-GUT-80):w};
+function setView(x,w){const M=G.m,X0=M[0].cx;if(w!==G.V?.w){G.w0=w;w=fill(w)}x=clamp(x,X0,Math.max(X0,M[N-1].r+20-w));const old=G.V;G.V={x,w};let ws=1;while(ws<N&&M[ws-1].r<=x+60)ws++;let we=ws;while(we<N&&M[we].cx<x+w-30)we++;
  if(ws!=G.ws||we!=G.we){G.ws=ws;G.we=we;M.forEach((m,i)=>{const d=i>=ws-9&&i<=we+2?'':'none';if(m.d!==d)m.el.style.display=m.d=d})} // two more than fit, ready before they come into view
  if(!old||old.w!=w){G.W=GUT+w+80;lay();sizes(clamp(w/18500,1,2.4))}else{slide();if(!G.glide)dots()}
+ if(G.moving!==!!G.glide){G.moving=!!G.glide;G.film.classList.toggle('moving',G.moving)}
  drawGut();if(G.lx&&(!G.glide||!old||old.w!=w||x<G.pane[0]||x+w>G.pane[1]))focus()}
 /* Where the film lies: scale a, and the window's corner (ox, oy) in the score box. The film holds the whole piece in one row, or the rows of a long loop. */
 function lay(){const q=$('score'),W=q.clientWidth,h=q.clientHeight,R=G.stack?.rows.length||1,H=(G.bot-G.top)*R,a=Math.min(W/G.W,h/H),x=G.stack?0:G.m[0].cx,w=G.W-GUT-80,all=G.stack?w:Math.max(w,G.m[N-1].r+20-x),key=[a,W,h,x,w,all,H,G.top].join();
  if(G.layk!=key){const l=Math.round((W-G.W*a)/2),oy=Math.round((h-H*a)/2),ox=l+GUT*a,c=Math.floor(ox);G.layk=key;G.at={a,x,ox,oy,fr:ox-c};G.v.setAttribute('viewBox',`0 ${G.top} ${G.W} ${H}`);G.v.style.cssText=`left:${l}px;top:${oy}px;width:${G.W*a}px;height:${H*a}px`; // whole pixels, so that the staff lines meet
- G.clip.style.cssText=`left:${c}px;top:${oy}px;width:${w*a+G.at.fr}px;height:${H*a}px`;G.win.setAttribute('viewBox',`${x} ${G.top} ${all} ${H}`);G.win.setAttribute('width',all*a);G.win.setAttribute('height',H*a)}slide()}
+ G.clip.style.cssText=`left:${c}px;top:${oy}px;width:${w*a+G.at.fr}px;height:${H*a}px`;G.win.setAttribute('viewBox',`${x} ${G.top} ${all} ${H}`);G.win.setAttribute('width',all*a);G.win.setAttribute('height',H*a);bar()}slide()}
 /* in motion exact, so that slow movement does not creep in steps; at rest on whole pixels, so that the notes are crisp */
+function bar(){if(!G.now)return;const{a,x}=G.at,s=G.cur.style,k=[a,G.top,G.mt,G.bot].join();if(G.bk!=k){G.bk=k;s.width=230*a+'px';s.height=(G.bot-G.top-G.mt+60)*a+'px';s.borderRadius=115*a+'px'}s.transform=`translate3d(${(G.now[0]-x)*a}px,${(G.now[1]+G.mt-80)*a}px,0)`} // the play bar: a layer of its own, so moving it redraws no music
 function slide(){const d=devicePixelRatio||1,p=(G.stack?0:(G.V.x-G.at.x)*G.at.a)-G.at.fr,x=G.glide?+p.toFixed(3):Math.round(p*d)/d;if(G.fx!==x){G.fx=x;G.film.style.transform=`translate3d(${-x}px,0,0)`}}
 /* from positions in the music to the screen; worked out here because Safari's own answer leaves out a sliding film */
 function screen(){lay();const r=$('score').getBoundingClientRect(),{a,ox,oy}=G.at;return{a,b:0,c:0,d:a,e:r.left+ox-(G.stack?0:G.V.x)*a,f:r.top+oy-G.top*a}}
@@ -341,17 +347,17 @@ function unstack(){if(!G.stack)return;G.layk='';G.stack=null;G.m.forEach((m,i)=>
 /* where a position in the music is drawn; an end edge belongs to the row it finishes */
 function spot(x,end){if(!G.stack)return{x,y:0};const o=G.stack.rows.find(o=>end?x>o.x+1&&x<=o.r+1:x>=o.x-1&&x<o.r-1);return o&&{x:x-o.x,y:o.y}}
 const soft=k=>k*k*k*(10-15*k+6*k*k); // starts and ends without a jolt
-function goView(x,w,ms=420){cancelAnimationFrame(G.va);G.free=false;const a=G.V;x=clamp(x,G.m[0].cx,Math.max(G.m[0].cx,G.m[N-1].r+20-w));G.to={x,w};const away=a&&Math.abs(x-a.x)>2.5*w;if(!a||calm.matches||!ms||away){G.glide=false;setView(x,w);G.to=null;if(away&&ms)fade();return}const t0=performance.now(),f=now=>{const k=clamp((now-t0)/ms,0,1),e=soft(k);G.glide=k<1&&a.w==w;setView(a.x+(x-a.x)*e,k<1?a.w+(w-a.w)*e:w);if(k<1)G.va=requestAnimationFrame(f);else G.to=null};G.va=requestAnimationFrame(f)}
+function goView(x,w,ms=420){cancelAnimationFrame(G.va);G.free=false;const a=G.V,w0=w;w=w===a?.w?w:fill(w);x=clamp(x,G.m[0].cx,Math.max(G.m[0].cx,G.m[N-1].r+20-w));G.to={x,w};const away=a&&Math.abs(x-a.x)>2.5*w;if(!a||calm.matches||!ms||away){G.glide=false;setView(x,w0);G.to=null;if(away&&ms)fade();return}const t0=performance.now(),f=now=>{const k=clamp((now-t0)/ms,0,1),e=soft(k);G.glide=k<1&&a.w==w;setView(a.x+(x-a.x)*e,k<1?a.w+(w-a.w)*e:w0);if(k<1)G.va=requestAnimationFrame(f);else G.to=null};G.va=requestAnimationFrame(f)}
 /* Coming to rest after scrolling, at x: a spring that takes over the speed the fingers had (v, score units per second) and never overshoots. A flick runs on and dies away; from standing it is drawn in softly. The notes keep their size. */
-function comeToRest(x,v=0){cancelAnimationFrame(G.va);const w=G.V.w,D=x-G.V.x,a=G.at.a,done=()=>{G.glide=false;setView(x,w);G.to=null;G.cur.classList.remove('away')};if(calm.matches||Math.abs(D*a)<.5){done();return}
+function comeToRest(x,v=0){cancelAnimationFrame(G.va);const w=G.V.w,D=x-G.V.x,a=G.at.a,done=()=>{G.glide=false;setView(x,w);G.to=null;G.cur.classList.remove('away');paint(T.view||0,G.pb,G.pc)};if(calm.matches||Math.abs(D*a)<.5){done();return}
  G.to={x,w};if(v*D<0)v=0;const o=Math.max(v/D,clamp(8-Math.abs(v)*a/150,3,8)),c=v-o*D;let t0=null;const f=now=>{t0??=now-16; // one frame on already, so that there is no hesitation
  const t=(now-t0)/1000,q=(-D+c*t)*Math.exp(-o*t);if(Math.abs(q)*a<.3){done();return}G.glide=true;setView(x+q,w);G.va=requestAnimationFrame(f)};G.va=requestAnimationFrame(f)}
 function windowAt(ws,n,ms){ws=clamp(ws,1,Math.max(1,N-n+1));const a=G.m[ws-1],b=G.m[Math.min(N,ws+n-1)-1];G.n=n;goView(a.cx,b.r-a.cx+20,ms)}
 /* Turning the page while the music plays: a calm glide, and the notes keep their size whenever the next measures fit. */
-function turn(m,n){m=clamp(m,1,Math.max(1,N-n+1));const M=G.m,x=M[m-1].cx,full=M[Math.min(N,m+n-1)-1].r-x+20,most=M[Math.min(N,m+Math.max(1,n-2))-1].r-x+20,w=G.V.w,keep=n>1&&w>=most&&w<=full*1.3,far=n<2||x<G.V.x||x>G.V.x+w;G.n=n;goView(x,keep?w:full,far?350:clamp(60000/S.bpm*LEN/BEAT*.35,350,750))}
+function turn(m,n){m=clamp(m,1,Math.max(1,N-n+1));const M=G.m,x=M[m-1].cx,full=fill(M[Math.min(N,m+n-1)-1].r-x+20),most=M[Math.min(N,m+Math.max(1,n-2))-1].r-x+20,w=G.V.w,keep=n>1&&w>=most&&w<=full*1.3,far=n<2||x<G.V.x||x>G.V.x+w;G.n=n;goView(x,keep?w:full,far?350:clamp(60000/S.bpm*LEN/BEAT*.35,350,750))}
 const seen=m=>{const v=G.to||G.V,q=G.m[m-1];return q.cx>=v.x-40&&q.r<=v.x+v.w+40}; // is this whole measure in view
 const begun=t=>{if(!G.free)return false;const v=G.to||G.V,x=bx(Math.floor(t/BEAT+1e-6)*BEAT);return x>=v.x-40&&x<v.x+v.w}; // scrolled to a beat inside a measure: its place is in view
-function drawGut(){const rows=G.stack?.rows||[{ws:G.ws,y:0,t:tAt(G.V.x)}],key=[G.top,S.me,S.off,...rows.map(o=>o.y+SK.map(k=>clefAt(k,o.ws,o.t)).join())].join('|');if(G.gk==key)return;G.gk=key;G.gut.replaceChildren();G.cur.setAttribute('y',G.top+G.mt-80);G.cur.setAttribute('height',G.bot-G.top-G.mt+60);G.cur.setAttribute('fill','#121214');rows.forEach(gutRow)}
+function drawGut(){const rows=G.stack?.rows||[{ws:G.ws,y:0,t:tAt(G.V.x)}],key=[G.top,S.me,S.off,...rows.map(o=>o.y+SK.map(k=>clefAt(k,o.ws,o.t)).join())].join('|');if(G.gk==key)return;G.gk=key;G.gut.replaceChildren();rows.forEach(gutRow)}
 function gutRow({ws,y:dy,t}){const g=G.mk('g',{transform:`translate(0,${dy})`},G.gut),L=GUT-880,s=G.staff;
  s.forEach(([y0,y1],i)=>{const k=SK[i],off=S.off.includes(k),c=G.mk('g',{class:(partOf[k]!=S.me?'g':'')+(off?' hoff':'')},g),my=(y0+y1)/2,b=G.mk('g',{class:'hand'+(off?' no':''),role:'button','aria-pressed':!off,'aria-label':`${P.find(p=>p.id==partOf[k]).name} ${HAND(k)=='RH'?'right':'left'} hand`},g);G.mk('rect',{x:L-800,y:my-270,width:590,height:540,rx:270},b);G.mk('text',{x:L-510,y:my+105,'text-anchor':'middle','font-size':300,'font-weight':650},b).textContent=HAND(k);if(off)G.mk('path',{d:`M${L-740} ${my+150}L${L-280} ${my-150}`},b);for(let q=0;q<5;q++)G.mk('path',{d:`M${L} ${y0+(y1-y0)*q/4}H${GUT+1}`,'stroke-width':13,stroke:'#000'},c);
   const name=clefAt(k,ws,t),cl=G.clef[name],e=cl.el.cloneNode(true),x=G.m[0].x;e.setAttribute('transform',`translate(${L-x+20},${y0-cl.y})`);c.append(e)});
@@ -364,7 +370,7 @@ function paint(t,beat,cnt){if(!G.m)return;T.view=t;const m=clamp(Math.floor(t/LE
  const pl=plan(),st=pl&&pl.r>1&&m>=pl.ws&&m<=pl.we;if(st&&!G.hold&&!(G.free&&T.on!==true)){if(G.stack?.key!=pl.key)setStack(pl)}else if(G.stack&&G.hold){}else{if(G.stack)unstack();
  const bn=baseN();if(!G.V||(G.n!=n&&!G.hold)){const s=G.V&&G.bn==bn;G.bn=bn;windowAt(S.loop&&m>=la&&m<=end&&end-la<n?home():m,n,s?280:0)}
  else if(!G.hold){if(T.on===true){if(S.loop&&end-la<n&&m>=la&&m<=end){if(!seen(la)||!seen(end))windowAt(home(),n)}else if(!(seen(m)||(begun(t)&&G.m[m-1].r<=(G.to||G.V).x+(G.to||G.V).w+40))||(n>1&&m<end&&!seen(m+1)&&G.last!=m)){G.last=m;turn(m,n)}}else if(!seen(m)&&!begun(t))windowAt(S.loop&&m==la?home():m,n)}}
- {const q=G.stack?.rows.find(o=>m>=o.ws&&m<=o.we);G.cur.setAttribute('x',xAt(t)-115-(q?q.x:0));G.cur.setAttribute('transform',`translate(0,${q?q.y:0})`)}
+ if(!G.cur.classList.contains('away')){const q=G.stack?.rows.find(o=>m>=o.ws&&m<=o.we);G.now=[xAt(t)-115-(q?q.x:0),q?q.y:0];bar()}
  if(G.pm!=m){G.pm=m;$('mnum').textContent=m;const q=$('pos');q.value=m;q.style.setProperty('--v',`calc(13px + (100% - 26px)*${(m-1)/(N-1)})`)}
  if(G.pb!=beat||G.pc!=!!cnt){G.pb=beat;G.pc=!!cnt;$('mlab').textContent=cnt?'Count-in to measure':'Measure'}
  if(G.pr!=T.rs){G.pr=T.rs;info()}}
@@ -497,7 +503,9 @@ layout();ui();
 const jam=async(id,bars,bpm,piano)=>{await loading;const o=S.rhythm;S.rhythm=id;const spq=60/bpm,c=new OfflineAudioContext(2,Math.ceil((bars*4*spq+1.5)*48000),48000),g=graph(c);g.br.gain.value=curveV(70)*.95;groove(0,bars*4,.1,spq,1,c,g.br);S.rhythm=o;
  if(piano)EV.filter(e=>e.t<bars*4).forEach(e=>perform(e,.1+e.t*spq,spq,(m,w,d,v,p)=>note(m,w,d,v,p,c,g.bp[p])));return c.startRendering()};
 const render=async(a,b,bpm,only)=>{await loading;const spq=60/bpm/BEAT,c=new OfflineAudioContext(2,Math.ceil(((b-a+1)*LEN*spq+2.5)*48000),48000),g=graph(c);EV.filter(e=>e.t>=(a-1)*LEN&&e.t<b*LEN&&(!only||e.p==only)).forEach(e=>perform(e,.1+(e.t-(a-1)*LEN)*spq,spq,(m,w,d,v,p)=>note(m,w,d,v,p,c,g.bp[p])));return c.startRendering()};
-new ResizeObserver(()=>{if(G.V){lay();if(G.lx)focus()}}).observe($('score'));
+/* At the address ending in #fps: frames per second of the last movement, and its longest pause, measured on the device itself */
+if(location.hash=='#fps'){const e=document.createElement('div');e.id='fps';e.style.cssText='position:fixed;right:24px;top:50%;z-index:9;background:#121214;color:#fff;padding:8px 14px;border-radius:10px;font-size:17px;pointer-events:none';e.textContent='Scroll the score';document.body.append(e);let l=0,a=[],was=false;const f=t=>{const on=!!G.glide;if(on&&was)a.push(t-l);if(!on&&was&&a.length>15){const s=a.reduce((x,y)=>x+y,0);e.textContent=`${Math.round(a.length/s*1000)} frames per second, longest pause ${Math.round(Math.max(...a))} ms`}if(!on)a=[];was=on;l=t;requestAnimationFrame(f)};requestAnimationFrame(f)}
+new ResizeObserver(()=>{if(G.V){if(G.stack)lay();else{const v=G.V;G.V=null;setView(v.x,G.w0??v.w)};if(G.lx)focus()}}).observe($('score'));
 window.duet={check,CK:()=>CK,roundTrip,clearMarks,SK,setLoop,go:t=>jump(t),at:(t,end)=>{const m=G.win.getScreenCTM(),q=spot(bx(t),end);return q&&[m.e+q.x*m.a,m.f+(G.staff[1][0]+q.y)*m.d,m.f+(G.ry+q.y)*m.d]},wholeLoop:()=>{if(G.stack)return !!(spot(bx(S.a))&&spot(bx(S.b),1));const v=G.to||G.V;return bx(S.a)>=v.x-40&&bx(S.b)<=v.x+v.w+40},bx:t=>bx(t),show:b=>windowAt(Math.max(1,mOf(b)-1),viewN(),0),jam,drums,RHYTHMS,fallback:()=>fallback,playable:()=>ready,render,clips,loading,S,T,G,EV,log,level,xAt,D};
 }
 </script>
