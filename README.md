@@ -1,5 +1,7 @@
 # Duet practice
 
+Live page: https://musicteachergulfport.github.io/duet-practice/. To change the player or carry on the work, read `docs/BUILDING.md`.
+
 Turns a photographed piano duet into a practice tool. Each piece is one folder in `scores/`;
 nothing in `tools/` is specific to a piece.
 

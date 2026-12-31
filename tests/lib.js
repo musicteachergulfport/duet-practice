@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');exports.O=require('path').join(__dirname,'out')+'/';
+exports.open=async(me,w=1180,h=820,init)=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>console.log('PAGE ERROR',e.message));if(init)await p.addInitScript(init);await p.goto('file://'+require('path').join(__dirname,'../dist/index.html'));await p.waitForFunction(()=>window.duet&&duet.complete);if(me)await p.click(`#pick [data-v=${me}]`);return[b,p]};
+exports.ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x);

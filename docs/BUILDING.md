@@ -1,0 +1,108 @@
+# How this was built, and how to carry on
+
+Read this first in a new session. `README.md` covers adding a piece; this file covers the player, the decisions
+behind it, and how to change it safely.
+
+## What it is
+A practice page for a piano duet: Koželuh, Sonata No. 1, Allegro (126 measures, 4/4, C major). Prue plays Primo,
+John plays Secondo. The student picks a part and the page plays the other. It runs on iPads (touch, landscape and
+portrait) and on PCs (mouse), online or offline.
+
+- Live page: https://musicteachergulfport.github.io/duet-practice/ (served from the `gh-pages` branch)
+- Source: `main`. The repository and the page are public.
+
+## The everyday loop
+1. Edit `player/template.html` (nearly all of the player: styles, markup and code in one file).
+2. Build: `python3 tools/build_player.py scores/kozeluh-sonata-1 dist/index.html` (needs `pip install verovio`).
+3. Test: `tests/run.sh` (about 4 minutes), or `tests/run.sh quick`, or name single tests: `tests/run.sh hands`.
+   Needs Node with Playwright and Chromium. Screenshots and logs land in `tests/out/`.
+4. Look: `node tests/screenshots.js`, then open `tests/out/k1.png` to `k4.png`. Always look before showing or uploading.
+5. Upload: `tools/deploy.sh "What changed"`. It commits, pushes `main` and `gh-pages`, and waits until the live
+   page is identical to the build. GitHub sometimes queues for several minutes.
+6. Tell people to open the page, wait a few seconds and reload once: the first opening shows the saved offline copy.
+
+A single file must stay under about 16 MB if it is also to be kept as a Claude artifact; it is now 15.9 MB, nearly all
+of it recordings. GitHub Pages itself has more room.
+
+## Where things are
+| Path | What |
+|---|---|
+| `player/template.html` | the player |
+| `player/rhythms.js`, `player/drums.json` | 12 world rhythms and their recorded percussion |
+| `player/sw.js` | keeps the page for offline use |
+| `scores/<piece>/score.txt` | the transcription, the source for everything musical (`docs/FORMAT.md`) |
+| `scores/<piece>/score.json`, `.musicxml`, `piano.json` | generated: notes, and the piano recordings the piece needs |
+| `scores/<piece>/start-P.jpg`, `start-S.jpg` | optional start-page pictures, one per part |
+| `tools/art/` | draws those pictures in code (`node tools/art/render.js`) |
+| `tools/` | score checker, piano and drum preparation, page builder, `deploy.sh` |
+| `tests/` | browser tests |
+| `mockup/` | the first design, kept for reference only |
+
+The chain: photos → `score.txt` → `score.py` → `score.json` + `score.musicxml` → `build_player.py` (engraves with
+Verovio, adds sound) → `dist/index.html`.
+
+## Inside `template.html`
+- `S` settings (saved in the browser), `T` transport (position, playing), `G` notation, `EV` all notes with times.
+  Time is in quarter notes from 0; `LEN` is a measure, `BEAT` a beat.
+- Sound: a look-ahead scheduler on Web Audio. `perform` shapes notes, `click` and `hit` play metronome and percussion.
+- Notation: one long SVG. `setView` moves the window over it, `plan` decides one row or stacked rows for a long loop,
+  `setStack` lays rows out, `paint` follows the music.
+- Loop: `edge`/`between` give the position of a beat boundary, `bx` any boundary. The rail, its end dots, the dotted
+  lines and the blur all use them, so change positions there and nowhere else. `putLoop` draws, `focus` places the blur
+  and dotted lines, `drawLoop` animates, `adjusting` shows the dotted lines for a moment.
+- Dragging: `dragger` is shared by the score (`dragScore`) and the timeline.
+- Hands: `setHand`. Play view: the `playing` class on `#app`.
+- Timeline: `frac` and `tOf` convert between time and position. Every section is equally wide.
+- `window.duet` exposes these to the tests.
+
+## Decisions already made (please keep)
+**Sound**
+- One piano only: the Steinway recordings, warm and close with a little extra reverb. No choice of pianos.
+- Tempo 20 to 200, goal 120. The metronome button stays on the main screen, also while playing.
+- A chosen rhythm replaces the metronome, count-in included. With no rhythm, the count-in is a plain click.
+
+**Loops**
+- Dragging is smooth, with no snapping until release. Adjusting an end must never lose the loop or move the other end.
+- Loops may start and stop in mid-measure, and the count-in follows.
+- The whole loop is always visible: zoom out or stack rows. Dragging past the page edge zooms out at once, mouse included.
+- Loop on with nothing chosen gives 2 measures from the current one.
+- No boxes, bands or coloured notes. Music outside the loop is blurred; the loop is sharp in normal black and grey.
+- The dotted edge line shows only while an edge is being moved.
+- Inside a measure an edge falls midway between the printed notes or rests; at a measure boundary it is on the barline.
+- The rail is above Primo when Prue plays and below Secondo when John plays.
+
+**Screen**
+- The other part is grey; mine is black. Black lacquer surround, white page, crimson for the loop.
+- Playing hides everything except score, beat, tempo and Pause (plus measure number, metronome and repeat count).
+- One timeline: tiles choose a section and leave Loop off; "Loop this" loops it. The rail under the tiles holds the
+  loop's handles, and a tap there goes to an exact measure.
+- RH and LH beside each staff switch that hand off (silent, faded). If it is your own hand and Hear is "Other part",
+  Hear changes to "Both" so the remaining hand sounds; switching it on again restores Hear.
+- Start page: crochet and piano for Prue, an original glowing cavern with a lone pianist for John. Artwork is our own;
+  no characters or scenes from games or films.
+
+**Notation**
+- An accidental holds for the whole measure. Fingerings and pencil marks are left out.
+
+## Still open, from a design review
+1. Panels (Rhythm, Practice, Sound) should slide over the score instead of shrinking it.
+2. Name the Hear buttons: John / Both / Me for Prue, Prue / Both / Me for John.
+3. Save tempo, loop and spots separately for Prue and John. It matters only if they share one iPad: ask.
+4. The speed trainer should switch Loop on by itself; Undo for deleted spots and replaced loops.
+5. With Metronome selected, the Rhythm panel should show only click volume and accent.
+6. Rename "Practice" to "Loop & speed", shrink the large measure number, add a Home Screen icon.
+
+Decided against: blue and berry part colours, a headline font. Parked: progress and rewards, phone and Chromebook
+layouts, keyboard shortcuts.
+
+## Known limits
+- Tested only in Chromium at iPad and PC sizes, never on a real iPad or in Safari. Blur and touch deserve a check there.
+- When a drag zooms out at the page edge, frames are slower (about 15 a second on a slowed-down processor).
+- Two parts of two staves each, and no key signature in the left margin.
+
+## Working notes
+- Test with a mouse as well as touch, at PC window sizes too: several bugs appeared only there.
+- After uploading, compare the live page with the build before saying it is live. An upload has failed silently once.
+- `.gitignore` leaves out photos and review PDFs on purpose: they show the printed score. `start-?.jpg` is the exception.
+- Keep personal details such as email addresses out of the repository; it is public.
+- In the tests, hold-at-the-edge drags may reach one beat further, because the music keeps gliding while held.

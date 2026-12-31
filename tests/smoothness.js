@@ -1,0 +1,4 @@
+const {open}=require('./lib.js');(async()=>{const[b,p]=await open('S');const d=await p.context().newCDPSession(p);await d.send('Emulation.setCPUThrottlingRate',{rate:4});
+const Y=await p.evaluate(()=>{const G=duet.G,m=G.win.getScreenCTM();return m.f+G.staff[1][0]*m.d});await p.evaluate(()=>{window.fr=[];let l=performance.now();const f=n=>{fr.push(n-l);l=n;requestAnimationFrame(f)};requestAnimationFrame(f)});
+await p.mouse.move(300,Y);await p.mouse.down();for(let i=0;i<60;i++){await p.mouse.move(300+i*10,Y);await p.waitForTimeout(8)}const a=await p.evaluate(()=>fr.splice(0));await p.mouse.move(1150,Y);await p.waitForTimeout(2000);const g=await p.evaluate(()=>fr.splice(0));await p.mouse.up();
+const s=a=>{a=a.slice(2).sort((x,y)=>x-y);return`median ${a[a.length>>1].toFixed(0)} ms, 95% ${a[a.length*.95|0].toFixed(0)} ms, worst ${a.at(-1).toFixed(0)} ms`};console.log('CPU 4x slower. dragging:',s(a),'| gliding:',s(g));await b.close()})()

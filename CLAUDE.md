@@ -1,0 +1,10 @@
+# Duet practice
+
+Read `docs/BUILDING.md` before changing anything: it has the workflow, the code map, the decisions to keep and the open list.
+
+- Edit `player/template.html`, never `dist/index.html` (it is generated).
+- Build: `python3 tools/build_player.py scores/kozeluh-sonata-1 dist/index.html`
+- Test: `tests/run.sh`, then look at real screenshots.
+- Upload when the user wants a change live: `tools/deploy.sh "What changed"`, and confirm that it reports `live:`.
+- Prue is Primo, John is Secondo. The repository is public: no photos of the printed score, no email addresses.
+- The user is a music teacher: explain results in plain words and keep turnaround quick.
