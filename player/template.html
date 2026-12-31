@@ -460,7 +460,7 @@ function ui(){const R=document.documentElement.style,me=S.me;rail();hands();if(m
  $('bpm').textContent=S.bpm;$('goal').style.left=`calc(14px + (100% - 28px)*${(GOAL-LO)/(HIGH-LO)})`;$('goal').firstChild.textContent='goal '+GOAL;
  $$('[data-loop]').forEach(b=>{b.classList.toggle('on',S.loop);b.textContent=S.loop?'Loop on':'Loop off';b.setAttribute('aria-pressed',S.loop)});
  $('metro').textContent=(rhythm()?.name||'Metronome')+(S.metro?' on':' off');$('metro').classList.toggle('on',S.metro);$('metro').setAttribute('aria-pressed',S.metro);
- $$('[data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab==tab);b.setAttribute('aria-expanded',b.dataset.tab==tab);if(b.dataset.tab=='test')b.hidden=!TRY()});$('p-test').hidden=tab!='test';$('p-sound').hidden=tab!='sound';$('p-rhythm').hidden=tab!='rhythm';drawRhythm();
+ $$('[data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab==tab);b.setAttribute('aria-expanded',b.dataset.tab==tab)});$('p-test').hidden=tab!='test';$('p-sound').hidden=tab!='sound';$('p-rhythm').hidden=tab!='rhythm';drawRhythm();
  $('play').innerHTML=!ready?'Loading':T.on?'<svg width="18" height="22"><path d="M0 0h6v22H0zM12 0h6v22h-6z"/></svg>Pause':'<svg width="20" height="22"><path d="M1 0v22l19-11z"/></svg>Play';
  if(G.m&&!draft)drawLoop(S.a,S.b,S.loop);
  gains();drawCheck();info();save();$('app').classList.toggle('checking',!!T.check);

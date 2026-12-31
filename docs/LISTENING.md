@@ -2,8 +2,8 @@
 
 The student plays alone on an acoustic piano; the iPad listens and marks the notes on the score as they are played.
 
-**State:** being tried out by the teacher. The Test Me button shows only when the address ends in `#listen-test`
-(`TRY` in `player/check.js`). When the user says students may have it, remove that condition and the Share recording button.
+**State:** live for everyone, under **Test Me**. At the address ending in `#listen-test` (`TRY` in `player/check.js`) the recording is also
+kept after a run, with a Share recording button, so that the teacher can send takes for tuning. Students do not get that button.
 
 ## Agreed with the user
 - Under **Test Me**, which took the place of the Practice tab. Its panel is a single row, so the score keeps nearly all its room. It closes

@@ -111,7 +111,7 @@ Verovio, adds sound) → `dist/index.html`.
 Decided against: blue and berry part colours, a headline font. Parked: progress and rewards, phone and Chromebook
 layouts, keyboard shortcuts.
 
-## In progress: Test Me
+## Test Me
 The app listens to the student and marks the notes on the score. Everything about it, the decisions, how it works, what was learned
 on the user's piano, results and open questions, is in **`docs/LISTENING.md`**. Read that before changing it.
 
