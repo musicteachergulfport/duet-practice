@@ -82,10 +82,12 @@ Verovio, adds sound) → `dist/index.html`.
 **Screen**
 - One finger loops, two fingers scroll. The page comes to rest on a **beat** (the user asked for beats, not measures) and, when stopped, Play
   starts on that beat. While playing, scrolling is only a look: the page returns to the music when the fingers lift. Scrolling never changes the loop.
-- Movement must be truly smooth; the user twice found it jarring. The music is one long film (`G.film`) behind a window (`G.clip`), and moving it is
-  only a CSS transform (`slide`). Never change the viewBox or the size of the score to scroll: that redraws everything on every frame.
-  The notes keep their size while scrolling and at page turns. `comeToRest` is a spring that takes over the speed of the fingers and
-  never turns back. The play bar is hidden while the fingers scroll. Page turns glide (`turn`); far jumps fade instead of rushing past.
+- Movement must be truly smooth; the user found it jarring three times. The music is one long film (`G.film`) behind a window (`G.clip`), moved only
+  by a CSS transform (`slide`). **Every measure is a small svg with a layer of its own** (`G.m[i].card`; `show`, `draw`, `ahead`), drawn a page ahead, one in
+  each frame. Measured on the user's iPad Pro (M1): one large svg froze for 73 ms each time new music came into view (30 to 48 frames a second), layers per
+  measure held 60 with no pause. So never put the notes back into one svg, and never change sizes or a viewBox to scroll.
+  While the notes change size the film is stretched (`G.sizing`) and drawn sharp once at the end. The play bar, loop rail and handles are layers too.
+  `comeToRest` is a spring that takes over the speed of the fingers and never turns back. Page turns glide (`turn`); far jumps fade.
 - The music fills the page from side to side (`fill`): when its height sets the size of the notes, more measures come into view, never blank paper.
 - No `backdrop-filter` blur on anything that moves: measured in Safari's engine it halves the frame rate (32 ms a frame against 17), and Chrome does
   not show it. While the page slides or a loop is dragged, a plain veil replaces the blur (`.moving`, `.adj`). The play bar is its own layer.

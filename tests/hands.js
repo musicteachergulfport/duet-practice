@@ -9,7 +9,7 @@ const {open,ok,O}=require('./lib.js');
     return p.evaluate(()=>{const by=k=>duet.EV.filter(e=>e.t<6&&e.k==k).reduce((s,e)=>s+e.ns.length,0);return{t:duet.log.filter(x=>x[0]=='n').length,by:Object.fromEntries(duet.SK.map(k=>[k,by(k)]))}})};
   const m0=await p.evaluate(()=>document.getElementById('mnum').textContent);
   let q=await c(3);await p.mouse.click(q[0],q[1]);
-  let s=await p.evaluate(()=>[duet.S.off.join(),document.querySelectorAll('#strip .hoff').length,document.getElementById('mnum').textContent]);
+  let s=await p.evaluate(()=>[duet.S.off.join(),document.querySelectorAll('.strip .hoff').length,document.getElementById('mnum').textContent]);
   ok(n+' tapping LH switches that hand off and nothing else',s[0]=='S2'&&s[1]>=126&&s[2]==m0,[...s,q.map(Math.round)]);
   q=await c(0);await p.mouse.click(q[0],q[1]);
   s=await p.evaluate(()=>duet.S.off.join());ok(n+' any mix of hands',s=='S2,P1',s);
