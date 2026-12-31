@@ -63,7 +63,7 @@ page = (root / 'player/template.html').read_text()
 # optional start-page pictures, one for each part: start-<part>.jpg in the score's folder
 art = {k: base64.b64encode((d / f'start-{k}.jpg').read_bytes()).decode() for k in s['parts'] if (d / f'start-{k}.jpg').exists()}
 page = page.replace('%%ARTS%%', ''.join(art)).replace('%%ART%%', ''.join('.pick [data-v=%s]{background:linear-gradient(#0000 45%%,#000c 80%%),url(data:image/jpeg;base64,%s)}\n' % (k, v) for k, v in art.items()))
-for k, v in (('%%PIANO%%', piano), ('%%RHYTHMS%%', (root / 'player/rhythms.js').read_text()), ('%%LISTEN%%', (root / 'player/listen.js').read_text()), ('%%EAR%%', (root / 'player/ear.json').read_text()), ('%%LISTENTEST%%', (root / 'player/listen-test.js').read_text()), ('%%TITLE%%', s['title']), ('%%SVG%%', svg), ('%%DATA%%', json.dumps(data, separators=(',', ':')).replace('</', '<\\/'))):
+for k, v in (('%%PIANO%%', piano), ('%%RHYTHMS%%', (root / 'player/rhythms.js').read_text()), ('%%LISTEN%%', (root / 'player/listen.js').read_text()), ('%%EAR%%', (root / 'player/ear.json').read_text()), ('%%CHECK%%', (root / 'player/check.js').read_text()), ('%%TITLE%%', s['title']), ('%%SVG%%', svg), ('%%DATA%%', json.dumps(data, separators=(',', ':')).replace('</', '<\\/'))):
     assert page.count(k) >= 1, k
     page = page.replace(k, v)
 out.parent.mkdir(parents=True, exist_ok=True); out.write_text(page)

@@ -70,7 +70,7 @@ Verovio, adds sound) → `dist/index.html`.
 - In the count-in before each repeat of a loop, a large see-through beat number counts over the score. Not before the
   first time through, and never with Loop off. It follows the "Count-in before each repeat" switch under Practice.
 - Loop on with nothing chosen gives 2 measures from the current one.
-- No boxes, bands or coloured notes. Music outside the loop is blurred; the loop is sharp in normal black and grey.
+- No boxes, bands or coloured notes (the marks of a check are the one exception). Music outside the loop is blurred; the loop is sharp in normal black and grey.
 - The dotted edge line shows only while an edge is being moved.
 - Inside a measure an edge falls midway between the printed notes or rests; at a measure boundary it is on the barline.
 - The rail is above Primo when you play Primo and below Secondo when you play Secondo.
@@ -112,14 +112,23 @@ The student plays alone on an acoustic piano, the iPad listens and marks the not
 it goes in a row at the top of the Practice panel (no new button or tab), steady tempo, one pass per check, the app
 silent except for the count-in, marks while playing and a summary at the end. Right: green. Early or late: green with an
 arrow. Missed: orange ring. Wrong key: orange x. Not sure: no mark. Accuracy matters more than keeping the sound on the iPad.
-- Done: the engine (`player/listen.js`, model in `player/ear.json`, made by `tools/ear/`), `openEar` in `template.html`
-  (microphone → audio thread → worker), and a hidden test screen, `player/listen-test.js`, at `#listen-test`.
-- Next: try it on the user's own piano. Targets there: 95% of right notes accepted, under 2% called wrong, 80% of mistakes caught,
-  marks within about 100 ms. Then the real screen, then an expert check of the whole take (Transkun, MIT licence, was the
-  candidate; not tried yet).
+- Now being tried by the user: the row is hidden unless the address ends in `#listen-test` (`TRY` in `player/check.js`). Remove
+  that condition, and the Share recording button, when the user says students may have it.
+- `player/listen.js`: the engine (`listenEar`, model in `player/ear.json`, made by `tools/ear/`) and the judging (`listenJudge`).
+  `player/check.js`: the run, the marks, the summary. `openEar` in `template.html`: microphone → audio thread → worker.
+- Learned from the user's own piano and iPad (first recordings):
+  - The ear hears that piano well: a chromatic scale 20 of 20, a Bach prelude about 62 of 64.
+  - The iPad hears its own click 203 ms after sending it. `roundTrip` measures this from the count-in in every run; without it
+    everybody seems late. Its audio clocks may also disagree, see `offset()`.
+  - Real players drift. The judge goes along (`lag`), and a right key up to 0.6 s late or 0.3 s early is "right, late/early",
+    never "missed" plus "wrong key".
+  - Reading letters instead of the score does not work for testing or playing.
+- The metronome during a check is `highTick`, above 7 kHz: it does not disturb the ear. The ordinary click doubles false wrong keys.
+- Targets on the user's piano: 95% of right notes accepted, under 2% called wrong, 80% of mistakes caught, marks within about 100 ms.
+- Next: more takes from the user, Secondo too; then an expert check of the whole take (Transkun, MIT licence, was the candidate; not tried yet).
 - Hard cases: a note an octave above another struck with it, and Secondo in general. A clear wrong key beside such a note outweighs it.
 - Recordings from the user's piano never go into the repository. The microphone needs https or localhost.
-- `tests/listen.js` measures accuracy on the app's own piano; `tests/listen-screen.js` runs the test screen with a pretend microphone.
+- `tests/listen.js` measures accuracy on the app's own piano; `tests/listen-ui.js` runs a check with a pretend microphone.
 
 ## Known limits
 - Tested only in Chromium at iPad and PC sizes, never on a real iPad or in Safari. Blur and touch deserve a check there.

@@ -10,7 +10,7 @@ if [ $# -gt 0 ] && [ "$1" != quick ]; then batch "$@"; else
  batch long-loops count-in scheduler controls
  batch notes tempo-loops ending metronome
  batch rhythms marks offline scrolling repeat-count update
- batch listen-screen
+ batch listen-ui
  batch listen
  if [ "$1" != quick ]; then for w in 1180 820; do timeout 170 node handles.js $w > out/handles-$w.log 2>&1 || echo "FAIL handles $w" >> out/handles-$w.log; done; fi
 fi
