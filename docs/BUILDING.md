@@ -14,7 +14,7 @@ portrait) and on PCs (mouse), online or offline.
 ## The everyday loop
 1. Edit `player/template.html` (nearly all of the player: styles, markup and code in one file).
 2. Build: `python3 tools/build_player.py scores/kozeluh-sonata-1 dist/index.html` (needs `pip install verovio`).
-3. Test: `tests/run.sh` (about 4 minutes), or `tests/run.sh quick`, or name single tests: `tests/run.sh hands`.
+3. Test: `tests/run.sh` (about 6 minutes), or `tests/run.sh quick`, or name single tests: `tests/run.sh hands`.
    Needs Node with Playwright and Chromium. Screenshots and logs land in `tests/out/`.
 4. Look: `node tests/screenshots.js`, then open `tests/out/k1.png` to `k4.png`. Always look before showing or uploading.
 5. Upload: `tools/deploy.sh "What changed"`. It commits, pushes `main` and `gh-pages`, and waits until the live
@@ -30,12 +30,14 @@ of it recordings. GitHub Pages itself has more room.
 |---|---|
 | `player/template.html` | the player |
 | `player/rhythms.js`, `player/drums.json` | 12 world rhythms and their recorded percussion |
+| `player/listen.js`, `player/ear.json`, `player/check.js` | Check my playing: the ear, its model, the run and the marks (`docs/LISTENING.md`) |
 | `player/sw.js` | keeps the page for offline use |
 | `scores/<piece>/score.txt` | the transcription, the source for everything musical (`docs/FORMAT.md`) |
 | `scores/<piece>/score.json`, `.musicxml`, `piano.json` | generated: notes, and the piano recordings the piece needs |
 | `scores/<piece>/start-P.jpg`, `start-S.jpg` | optional start-page pictures, one per part |
 | `tools/art/` | draws those pictures in code (`node tools/art/render.js`) |
 | `tools/` | score checker, piano and drum preparation, page builder, `deploy.sh` |
+| `tools/ear/` | trains and measures the listening model |
 | `tests/` | browser tests |
 | `mockup/` | the first design, kept for reference only |
 
@@ -108,30 +110,11 @@ Decided against: blue and berry part colours, a headline font. Parked: progress 
 layouts, keyboard shortcuts.
 
 ## In progress: "Check my playing"
-The student plays alone on an acoustic piano, the iPad listens and marks the notes in real time. Agreed with the user:
-it goes in a row at the top of the Practice panel (no new button or tab), steady tempo, one pass per check, the app
-silent except for the count-in, marks while playing and a summary at the end. Right: green. Early or late: green with an
-arrow. Missed: orange ring. Wrong key: orange x. Not sure: no mark. Accuracy matters more than keeping the sound on the iPad.
-- Now being tried by the user: the row is hidden unless the address ends in `#listen-test` (`TRY` in `player/check.js`). Remove
-  that condition, and the Share recording button, when the user says students may have it.
-- `player/listen.js`: the engine (`listenEar`, model in `player/ear.json`, made by `tools/ear/`) and the judging (`listenJudge`).
-  `player/check.js`: the run, the marks, the summary. `openEar` in `template.html`: microphone → audio thread → worker.
-- Learned from the user's own piano and iPad (first recordings):
-  - The ear hears that piano well: a chromatic scale 20 of 20, a Bach prelude about 62 of 64.
-  - The iPad hears its own click 203 ms after sending it. `roundTrip` measures this from the count-in in every run; without it
-    everybody seems late. Its audio clocks may also disagree, see `offset()`.
-  - Real players drift. The judge goes along (`lag`), and a right key up to 0.6 s late or 0.3 s early is "right, late/early",
-    never "missed" plus "wrong key".
-  - Reading letters instead of the score does not work for testing or playing.
-- The metronome during a check is `highTick`, above 7 kHz: it does not disturb the ear. The ordinary click doubles false wrong keys.
-- Targets on the user's piano: 95% of right notes accepted, under 2% called wrong, 80% of mistakes caught, marks within about 100 ms.
-- Next: more takes from the user, Secondo too; then an expert check of the whole take (Transkun, MIT licence, was the candidate; not tried yet).
-- Hard cases: a note an octave above another struck with it, and Secondo in general. A clear wrong key beside such a note outweighs it.
-- Recordings from the user's piano never go into the repository. The microphone needs https or localhost.
-- `tests/listen.js` measures accuracy on the app's own piano; `tests/listen-ui.js` runs a check with a pretend microphone.
+The app listens to the student and marks the notes on the score. Everything about it, the decisions, how it works, what was learned
+on the user's piano, results and open questions, is in **`docs/LISTENING.md`**. Read that before changing it.
 
 ## Known limits
-- Tested only in Chromium at iPad and PC sizes, never on a real iPad or in Safari. Blur and touch deserve a check there.
+- Automatic tests run only in Chromium. The user tries it on a real iPad in Safari; blur and touch have not been checked there on purpose.
 - When a drag zooms out at the page edge, frames are slower (about 15 a second on a slowed-down processor).
 - Two parts of two staves each, and no key signature in the left margin.
 
@@ -140,4 +123,6 @@ arrow. Missed: orange ring. Wrong key: orange x. Not sure: no mark. Accuracy mat
 - After uploading, compare the live page with the build before saying it is live. An upload has failed silently once.
 - `.gitignore` leaves out photos and review PDFs on purpose: they show the printed score. `start-?.jpg` is the exception.
 - Keep personal details such as email addresses out of the repository; it is public.
+- `controls` "settings remembered" fails now and then, also on old versions. The setting itself survived 24 of 24 reloads when tried apart
+  from that test, so it is the test; it still needs fixing.
 - In the tests, hold-at-the-edge drags may reach one beat further, because the music keeps gliding while held.

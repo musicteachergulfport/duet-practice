@@ -40,10 +40,12 @@ function listenEar(M,rate,emit){
 /* notes: [{id,m,t}] in seconds on the same clock as the ear. say(kind,note,info) is called as soon as something is certain:
    'right' {at,off} | 'missed' | 'unsure' | 'extra' {m,at,for} . done() gives the totals. */
 function listenJudge(notes,say,o={}){
- const YES=o.yes??.25,NO=o.no??.1,EX=o.extra??.9,SURE=o.sure??.985,WIN=o.win??.18,LOOK=.075,FROM=o.from??-1e9,HOLD=o.hold??.06,TO=o.to??1e9,GO=o.go??.15,LATE=o.late??.6,EARLY=o.early??.3;let shift=o.shift||0,lag=0; // shift: the constant delay of this device and player. lag: how far behind (or ahead of) the beat the player is now; the listener goes along
+ const YES=o.yes??.25,NO=o.no??.1,EX=o.extra??.9,SURE=o.sure??.988,WIN=o.win??.18,LOOK=.075,FROM=o.from??-1e9,HOLD=o.hold??.06,TO=o.to??1e9,GO=o.go??.15,FAINT=o.faint??.13,STAND=o.stand??.9,LATE=o.late??.6,EARLY=o.early??.3;let shift=o.shift||0,lag=0; // shift: the constant delay of this device and player. lag: how far behind (or ahead of) the beat the player is now; the listener goes along
  const clampTo=v=>Math.max(-EARLY,Math.min(LATE,v)),by={},all=notes.map(q=>({...q,p:0,at:0,st:''})).sort((a,b)=>a.t-b.t),offs=[],extras=[],held=[];all.forEach(q=>(by[q.m]??=[]).push(q));
  for(const m in by)by[m].forEach((q,i,a)=>{q.a=Math.min(WIN,i?(q.t-a[i-1].t)/2:9);q.b=Math.min(WIN,i<a.length-1?(a[i+1].t-q.t)/2:9)});
  const hist=[],prev=[new Float32Array(128),new Float32Array(128)],last={};let next=0;
+ // an inner note of a chord is often masked by the others: a fainter sign of it is enough when its neighbours are clear
+ const verdict=q=>q.hit||(!q.sub&&q.p>=FAINT&&all.some(z=>z!=q&&z.st=='right'&&z.p>.9&&Math.abs(z.t-q.t)<.03))?'right':q.sub||q.p<NO?'missed':'unsure';
  const due=q=>q.t+shift+lag,settle=(q,k)=>{q.st=k;say(k,q,k=='right'?{at:q.at,off:q.at-q.t-shift}:{})};
  return{all,extras,shift:()=>shift,
   frame(t,P){
@@ -54,14 +56,14 @@ function listenJudge(notes,say,o={}){
     if(q.hit&&!q.st&&(P[m]<q.p||q.p>.9)){settle(q,'right');lag=clampTo(lag+GO*(q.at-due(q)));offs.push(q.at-q.t);if(o.learn!==false&&offs.length>=6){const s=offs.slice(-24).sort((a,b)=>a-b);shift+=.25*(Math.max(-.12,Math.min(.25,s[s.length>>1]))-shift)}}}
    // a clear key that is not printed near here
    const one=prev[1],two=prev[0],at=t-220/22050;
-   for(let m=24;m<104;m++)if(one[m]>EX&&one[m]>=two[m]&&one[m]>P[m]&&!(at-last[m]<.12)&&!(by[m]||[]).some(q=>!q.moved&&Math.abs(at-due(q))<WIN+.05)){last[m]=at;held.push({m,at,p:one[m]})}
+   for(let m=24;m<104;m++)if(one[m]>STAND&&one[m]>=two[m]&&one[m]>P[m]&&!(at-last[m]<.12)&&!(by[m]||[]).some(q=>!q.moved&&Math.abs(at-due(q))<WIN+.05)){last[m]=at;held.push({m,at,p:one[m]})}
    prev[0]=one;prev[1]=Float32Array.from(P);
    for(;next<all.length&&t>due(all[next])+WIN+LOOK;next++);
-   for(const q of all){if(due(q)>t)break;if(!q.st&&t>=due(q)+q.b)settle(q,q.hit?'right':q.sub||q.p<NO?'missed':'unsure')}
+   for(const q of all){if(due(q)>t)break;if(!q.st&&t>=due(q)+q.b)settle(q,verdict(q))}
    // it counts as a wrong key when it stands in for a missing neighbour, or is beyond doubt and not just an overtone
    for(let i=held.length-1;i>=0;i--){const h=held[i];if(all.some(q=>q.m==h.m&&q.st=='right'&&Math.abs(q.at-h.at)<.12)){held.splice(i,1);continue} // already counted
     // the right key, but well off the beat: it counts as right (late or early), and so do its chord neighbours heard with it
-    let mv=all.filter(q=>q.m==h.m&&q.st!='right'&&!q.sub&&h.at-q.t-shift>-EARLY&&h.at-q.t-shift<LATE).sort((a,b)=>Math.abs(h.at-due(a))-Math.abs(h.at-due(b)))[0];
+    let mv=all.filter(q=>q.m==h.m&&q.st!='right'&&!q.sub&&h.at-q.t-shift>-EARLY&&h.at-q.t-shift<LATE&&h.p>EX).sort((a,b)=>Math.abs(h.at-due(a))-Math.abs(h.at-due(b)))[0];
     // unless notes that fit the player's present place were struck at that very moment: then it is only their sound
     if(mv&&Math.abs(h.at-due(mv))>.22&&all.some(q=>q.st=='right'&&q.t!=mv.t&&Math.abs(q.at-h.at)<.06&&Math.abs(h.at-due(q))<.12))mv=null;
     if(!mv&&h.at-shift>TO){held.splice(i,1);continue}
@@ -73,9 +75,9 @@ function listenJudge(notes,say,o={}){
      // "heard" may be only the overtone of a lower key struck with it: a clear wrong key beside it settles that
      ghost=q=>h.p>SURE&&q.p<(o.ghost??.98)&&Math.abs(q.m-h.m)<=4&&all.some(z=>[12,19,24].includes(q.m-z.m)&&Math.abs(z.t-q.t)<.03&&z.p>=YES),
      f=near.filter(q=>q.st!='right'&&q.p<YES&&Math.abs(q.m-h.m)<=5).sort(close)[0]||near.filter(ghost).sort(close)[0],
-     tone=near.some(q=>q.p>=YES&&[12,19,24,28,31,-12].includes(h.m-q.m));
+     tone=near.some(q=>q.p>=Math.min(YES,FAINT)&&[12,19,24,28,31,-12].includes(h.m-q.m));
     if(f&&(f.st||t-h.at>HOLD)||(!f&&h.p>SURE&&!tone&&t-h.at>HOLD)){held.splice(i,1);extras.push(h);if(f){f.sub=true;if(f.p>=YES){f.hit=false;f.p=0;settle(f,'missed')}}say('extra',f||null,{m:h.m,at:h.at,for:f?.id})}else if(t-h.at>.5)held.splice(i,1)}},
-  done(end=1e9){for(let i=all.length-1;i>=0;i--)if(!all[i].st&&due(all[i])>end)all.splice(i,1);for(const q of all)if(!q.st)settle(q,q.hit?'right':q.sub||q.p<NO?'missed':'unsure');const c=k=>all.filter(q=>q.st==k).length;return{right:c('right'),missed:c('missed'),unsure:c('unsure'),extra:extras.length,total:all.length,shift}}}}
+  done(end=1e9){for(let i=all.length-1;i>=0;i--)if(!all[i].st&&due(all[i])>end)all.splice(i,1);for(const q of all)if(!q.st)settle(q,verdict(q));const c=k=>all.filter(q=>q.st==k).length;return{right:c('right'),missed:c('missed'),unsure:c('unsure'),extra:extras.length,total:all.length,shift}}}}
 /* unpacks player/ear.json */
 function listenModel(J){const s=atob(J.data),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);const q=new Int16Array(u.buffer),D=J.D,n=[D[0]*D[1],D[1]*D[2],D[2],D[1],D[2],1,D[0],D[0]];let p=0;
  const a=n.map((k,i)=>{const o=new Float32Array(k);for(let j=0;j<k;j++)o[j]=q[p++]*J.scale[i];return o});return{off:J.off,look:J.look,ko:J.ko,D,W:a.slice(0,3),B:a.slice(3,6),mu:a[6],sg:a[7]}}

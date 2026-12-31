@@ -11,6 +11,8 @@ Work in a folder **outside** the repository, with `train/` and `data/` in it, an
 5. `degwav.py`, then `node bench.js clean` and `node bench.js home`: the finished engine on the test pieces with planted mistakes.
    Delete its `rolls/` folder after changing the model.
 
+`replay.js <folder>` judges recordings shared from the app again with the present engine, to compare settings on real playing.
+
 `feat.py` and `listenEar` in `player/listen.js` must compute the same thing: change both together.
 
 Training data: Hawthorne et al., "Enabling Factorized Piano Music Modeling and Generation with the MAESTRO Dataset", 2019,
