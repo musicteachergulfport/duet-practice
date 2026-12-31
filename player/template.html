@@ -29,6 +29,8 @@ h1{font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overfl
 .count{display:flex;align-items:baseline;justify-content:space-between;gap:16px;height:24px;line-height:24px;flex:none;font-size:15px}.m{flex:none;color:var(--dim)}.m b{font-size:21px;font-weight:700;color:var(--ink);margin-left:3px}
 .info{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim);text-align:right}.info b{color:var(--ink)}
 .score{position:relative;flex:1;min-height:0}.score>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* the count before a repeat: large enough to read from the piano, see-through so the music stays readable */
+.big1{position:absolute;inset:0;z-index:2;display:grid;place-items:center;pointer-events:none;color:var(--loop);opacity:.34;font-size:min(56vh,60vw);font-weight:750;line-height:1}
 .pane{position:absolute;pointer-events:none;background:#fff8;-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));}.pane.off{display:none}
 .edge{position:absolute;z-index:1;left:0;top:0;width:4px;overflow:hidden;pointer-events:none}.edge[hidden]{display:none}.edge::before{content:'';position:absolute;inset:-10px 0 0;background:radial-gradient(circle,var(--loop) 1.3px,#0000 1.8px) 0 0/4px 10px;animation:drift 1.4s linear infinite paused;will-change:transform}.edge{opacity:0;transition:opacity .35s}.adj .edge{opacity:1;transition-duration:.1s}.adj .edge::before{animation-play-state:running}.edge.up::before{animation-direction:reverse}@keyframes drift{to{transform:translateY(10px)}}@media(prefers-reduced-motion:reduce){.edge::before{animation:none}}
 .before{-webkit-mask-image:linear-gradient(270deg,#0000,#000 10px);mask-image:linear-gradient(270deg,#0000,#000 10px)}.after{-webkit-mask-image:linear-gradient(90deg,#0000,#000 10px);mask-image:linear-gradient(90deg,#0000,#000 10px)}
@@ -213,7 +215,7 @@ const count=(bars,at)=>bars?bars*LEN+at%LEN:0; // starting mid-measure: whole ba
 const seek=t=>{T.pos=t;T.iEv=EV.findIndex(e=>e.t>=t-1e-6);if(T.iEv<0)T.iEv=EV.length};
 function play(){if(!ready)return;audio();stopSample();T.on=true;clearTimeout(T.timer);if(S.loop&&(T.pos<lo()||T.pos>=hi()))seek(lo());else if(T.pos>=N*LEN)seek(0);else seek(Math.max(lo(),Math.floor(T.pos/LEN+1e-6)*LEN));
  T.rep=1;T.q=[];T.time=ac.currentTime+.12;T.count=T.total=count(S.countIn,T.pos);tick();raf();wake(true);ui()}
-function stop(){T.on=false;clearTimeout(T.timer);live.forEach(s=>{try{s.stop()}catch(e){}});live.clear();T.q=[];wake(false);ui();paint(T.view??T.pos,-1);leadIn()}
+function stop(){T.on=false;showCount(0);clearTimeout(T.timer);live.forEach(s=>{try{s.stop()}catch(e){}});live.clear();T.q=[];wake(false);ui();paint(T.view??T.pos,-1);leadIn()}
 const home=()=>{if(plan())return plan().ws;const la=mOf(S.a),k=loopK(),n=viewN();return la>1&&(k<n||(k>n&&n>2))?la-1:la}; // show the measure before the loop when that hides neither end
 function leadIn(){if(G.stack||home()==mOf(S.a))return;const la=mOf(S.a),m=mOf(T.view??T.pos),n=viewN();if(G.V&&S.loop&&la>1&&seen(la)&&!seen(la-1)&&m>=la&&m<la-1+n)windowAt(la-1,n)} // room to pull the start back
 function tick(){if(!T.on)return;
@@ -223,7 +225,7 @@ function tick(){if(!T.on)return;
 const isBeat=x=>Math.abs(x/BEAT-Math.round(x/BEAT))<1e-6;
 function step(){const spq=60/S.bpm/BEAT,dt=ST*spq;
  if(T.count>1e-6){const el=T.total-T.count;if(S.metro&&rhythm()&&drums.tek)groove(T.pos-T.count,ST,T.time,spq);/* the rhythm counts in too, arriving on its own beat */else if(isBeat(el)){const b=Math.round(el/BEAT)%BPB;click(T.time,b==0&&S.accent)}
-  T.q.push({time:T.time,pos:T.pos,dt,c:el});T.count-=ST;T.time+=dt;return}
+  T.q.push({time:T.time,pos:T.pos,dt,c:el,rep:T.rep});T.count-=ST;T.time+=dt;return}
  if(T.pos>=hi()-1e-6||(S.loop&&T.pos<lo())){
   if(!S.loop){T.q.push({time:T.time,end:1});T.on=false;const w=(T.time-ac.currentTime)*1000+900;T.timer=setTimeout(()=>{seek(0);T.view=0;stop()},w);T.on='tail';return}
   seek(lo());T.rep++;if(S.trainer&&(T.rep-1)%S.every==0){const cap=S.bpm<GOAL?GOAL:HIGH,n=Math.min(cap,S.bpm+S.add);const at=T.time;setTimeout(()=>ui(),Math.max(0,(at-ac.currentTime)*1000));S.bpm=n;save()}
@@ -232,9 +234,12 @@ function step(){const spq=60/S.bpm/BEAT,dt=ST*spq;
  while(T.iEv<EV.length&&EV[T.iEv].t<T.pos+ST-1e-6){const e=EV[T.iEv++];if(e.t<T.pos-1e-6)continue;const cut=hi()-e.t;
   if(!S.off.includes(e.k))perform(e,T.time+(e.t-T.pos)*spq,spq,cut<e.d?(m,w,d,v,p)=>note(m,w,Math.min(d,cut*spq),v,p):note)}
  T.q.push({time:T.time,pos:T.pos,dt,rep:T.rep});T.pos+=ST;T.time+=dt}
+/* The beat number over the score, only in the count-in before a repeat of a loop. It counts as the measure does: a loop from beat 3 ends its count on 2. */
+const big=document.createElement('div');big.className='big1';big.id='big';big.hidden=true;big.setAttribute('aria-hidden','true');$('score').append(big);let bigN=0;
+function showCount(n){if(n==bigN)return;bigN=n;big.hidden=!n;big.textContent=n||'';if(n&&!calm.matches)big.animate([{transform:'scale(1.12)'},{transform:'none'}],{duration:180,easing:'ease-out'})}
 let rafOn=false;function raf(){if(rafOn)return;rafOn=true;const fr=()=>{if(!T.on){rafOn=false;return}
   const now=ac.currentTime-(ac.outputLatency||ac.baseLatency||0);while(T.q.length>1&&T.q[1].time<=now)T.q.shift();const s=T.q[0];
-  if(s&&!s.end&&s.time<=now){const f=clamp((now-s.time)/s.dt,0,1);if(s.c!=null)paint(s.pos,Math.floor((s.c+1e-6)/BEAT)%BPB,true);else{const x=s.pos+f*ST;T.rs=s.rep;paint(x,Math.floor((s.pos%LEN+1e-6)/BEAT))}}
+  if(s&&!s.end&&s.time<=now){const f=clamp((now-s.time)/s.dt,0,1);showCount(s.c!=null&&S.loop&&s.rep>1?Math.floor((s.c+1e-6)/BEAT)%BPB+1:0);if(s.c!=null)paint(s.pos,Math.floor((s.c+1e-6)/BEAT)%BPB,true);else{const x=s.pos+f*ST;T.rs=s.rep;paint(x,Math.floor((s.pos%LEN+1e-6)/BEAT))}}
   requestAnimationFrame(fr)};requestAnimationFrame(fr)}
 let lock;async function wake(on){try{if(on)lock=await navigator.wakeLock.request('screen');else if(lock){lock.release();lock=null}}catch(e){}}
 function jump(t){const was=T.on;if(was)stop();seek(t);T.view=t;if(was)play();else paint(t,-1)}

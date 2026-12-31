@@ -66,6 +66,8 @@ Verovio, adds sound) → `dist/index.html`.
 - Dragging is smooth, with no snapping until release. Adjusting an end must never lose the loop or move the other end.
 - Loops may start and stop in mid-measure, and the count-in follows.
 - The whole loop is always visible: zoom out or stack rows. Dragging past the page edge zooms out at once, mouse included.
+- In the count-in before each repeat of a loop, a large see-through beat number counts over the score. Not before the
+  first time through, and never with Loop off. It follows the "Count-in before each repeat" switch under Practice.
 - Loop on with nothing chosen gives 2 measures from the current one.
 - No boxes, bands or coloured notes. Music outside the loop is blurred; the loop is sharp in normal black and grey.
 - The dotted edge line shows only while an edge is being moved.
