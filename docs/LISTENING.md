@@ -37,6 +37,8 @@ The student plays alone on an acoustic piano; the iPad listens and marks the not
 - The inner note of a chord is the faintest: the G in E-G-C got "not sure" several times. A weak sign is now enough when its chord
   neighbours are clear (`FAINT`). Notes really left out scored far lower (under .04, against .13 to .25).
 - That same G caused false crosses on its overtones, so overtones of a faint printed note are ignored too.
+- Eight left-hand notes in Primo, measures 6 to 8, were marked missed in two takes. The user confirmed leaving them out: the app was right,
+  and so is the transcription there.
 - A real slip, B caught together with A in the Secondo scale of measure 8, scored .99: keep `SURE` below that.
 
 **From tests on recordings**
@@ -57,8 +59,6 @@ The student plays alone on an acoustic piano; the iPad listens and marks the not
 These settings were tuned with the same recordings, so expect a little less on another piano.
 
 ## Still open
-- Primo, left hand, measures 6 (beat 3) to 8 (beat 1): not heard in two takes, and the sound shows it was not played. Ask the user
-  whether it was left out or whether the transcription is wrong there.
 - Other pianos, other iPads, students, noise in the room, tempos above 100, loops in mid-measure on a real iPad.
 - About one mistake in sixteen is still marked right, mostly a note missing under another an octave away. An expert check of the whole take
   afterwards could help: Transkun (MIT licence) was the candidate. It has not been tried or installed; ask the user first.
