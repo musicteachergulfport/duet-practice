@@ -74,6 +74,9 @@ Verovio, adds sound) → `dist/index.html`.
 **Screen**
 - The other part is grey; mine is black. Black lacquer surround, white page, crimson for the loop.
 - Playing hides everything except score, measure number, tempo, metronome, Pause and repeat count.
+- Measure numbers over the music are small and only where the printed score starts a new line (`systems:` in
+  `score.txt`), never over every measure. Notes are spaced tightly (`spacingLinear` in `build_player.py`) so that four
+  measures fill an iPad in landscape and are as large as possible.
 - The score gets the space: above it is only one thin line, with a small measure number on the left and the loop or a
   hint on the right. No beat counter. The metronome button is beside Tap, with the tempo controls.
 - One slim black menu bar: title, place slider with ‹ and › (one measure back or on), Hear, player, Loop. The slider only moves through the piece; loops are

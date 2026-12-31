@@ -24,7 +24,7 @@ h1{font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overfl
 /* while playing: only the score, measure number, tempo, metronome and Pause */
 .playing .top,.playing .only-port,.playing .panel,.playing .hint{display:none}.playing .tabs{visibility:hidden}
 .stage{touch-action:none}.score>svg{touch-action:none}
-.stage{flex:1;min-height:0;background:#fff;border-radius:14px;display:flex;flex-direction:column;padding:8px 14px 8px}
+.stage{flex:1;min-height:0;background:#fff;border-radius:14px;display:flex;flex-direction:column;padding:8px 8px 6px}.count{padding:0 8px}
 /* one thin line above the music: measure number on the left, loop or hint on the right */
 .count{display:flex;align-items:baseline;justify-content:space-between;gap:16px;height:24px;line-height:24px;flex:none;font-size:15px}.m{flex:none;color:var(--dim)}.m b{font-size:21px;font-weight:700;color:var(--ink);margin-left:3px}
 .info{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim);text-align:right}.info b{color:var(--ink)}
@@ -260,8 +260,14 @@ function layout(){const root=$('raw').querySelector('svg'),strip=root.querySelec
  const mk=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};G.mk=mk;
  const v=mk('svg',{role:'img','aria-label':'Score'});v.append(defs);G.v=v;
  G.gut=mk('g',{},v);G.win=mk('svg',{overflow:'hidden'},v);G.cur=mk('rect',{rx:115,width:230,opacity:.13},G.win);G.st=mk('g',{id:'strip',color:'#000'},G.win);G.st.append(sys);G.loop=mk('path',{fill:'var(--loop)'},G.win);G.grip=[0,1].map(()=>{const g=mk('g',{class:'grip'},G.win);g.append(mk('g'),mk('circle',{r:88,fill:'var(--loop)'}));return g});G.num=mk('g',{'font-size':400,'font-weight':700},G.win);
- G.nums=G.m.map((m,i)=>{const t=mk('text',{x:m.cx+40,y:top-130},G.num);t.textContent=i+1;return t});
  $('score').append(v);$('raw').remove();
+ // small measure numbers only where the printed score has them, at the start of its lines (never at 1), just clear of the notes
+ G.nums=G.m.map((m,i)=>{const t=mk('text',{},G.num);if(!i||!D.systems.includes(i+1))return t;const w=170*String(i+1).length,o=[G.m[i-1].el,m.el],
+   // the lowest place clear of slurs, notes and signs between x0 and x1
+   clear=(x0,x1)=>{let y=G.staff[0][0];const see=(x,r,h)=>{if(x<x1&&r>x0)y=Math.min(y,h)};
+    o.forEach(o=>{for(const e of $$('.slur path',o)){const L=e.getTotalLength();for(let k=0;k<=80;k++){const q=e.getPointAtLength(L*k/80);see(q.x,q.x,q.y)}}
+     for(const e of $$('.staff',o)[0].querySelectorAll('.notehead,.stem,.beam,.artic,.accid,.ledgerLines')){const q=box(e);if(q.height)see(q.x,q.x+q.width,q.y)}});return y-90};
+  const x=m.cx+30;t.setAttribute('x',x);t.setAttribute('y',clear(x-60,x+w+60));t.textContent=i+1;return t});
  dragScore(v)}
 const baseN=()=>+S.view||4,capN=()=>innerWidth>innerHeight?12:8,loopK=()=>mOf(lastBeat(S.b))-mOf(S.a)+1;
 /* A loop longer than the page is shown whole: in one row or stacked in several, whichever gives the largest notes. A measure either side is included, so both handles can be reached and dragged outwards. */
@@ -273,7 +279,7 @@ function plan(){if(!S.loop||!G.m)return null;const q=$('score'),key=[S.a,S.b,S.v
 const viewN=()=>{const q=plan();return q&&q.r==1?q.we-q.ws+1:baseN()};
 const GUT=1980;
 /* The loop rail runs on the player's own side: above the top part, below the bottom one. */
-function rail(){const up=S.me==P[0].id;if(!G.ext||G.up===up)return;G.up=up;const[a,b]=G.ext;G.ex=up?270:0;G.top=a-520-G.ex;G.bot=b+330-G.ex;G.ry=up?G.top+155:G.bot-215;
+function rail(){const up=S.me==P[0].id;if(!G.ext||G.up===up)return;G.up=up;const[a,b]=G.ext;G.mt=up?450:300;G.top=a-G.mt;G.bot=b+(up?60:330);G.ry=up?a-350:b+115;
  if(G.stack){unstack();G.pk=null;paint(T.view||0,G.pb,G.pc)}else if(G.V){const v=G.V;G.V=null;setView(v.x,v.w)}if(G.lx)putLoop(...G.lx)}
 /* Hands: the RH and LH labels beside the staves switch that hand off (silent and faded) and on again. */
 const HAND=k=>P.find(p=>p.id==partOf[k]).staves.indexOf(k)?'LH':'RH';
@@ -291,7 +297,7 @@ function setView(x,w){const M=G.m;x=clamp(x,M[0].cx,Math.max(M[0].cx,M[N-1].r+20
  if(ws!=G.ws||we!=G.we){const c=ws!=G.ws;G.ws=ws;G.we=we;M.forEach((m,i)=>{const d=i>=ws-9&&i<=we?'':'none';if(m.d!==d)m.el.style.display=m.d=d});if(c&&old&&old.w==w)drawGut()}
  const h=G.bot-G.top;G.win.setAttribute('viewBox',`${x} ${G.top} ${w} ${h}`);dots();
  if(!old||old.w!=w){const W=GUT+w+80;G.v.setAttribute('viewBox',`0 ${G.top} ${W} ${h}`);for(const[k,q]of Object.entries({x:GUT,y:G.top,width:w,height:h}))G.win.setAttribute(k,q);G.W=W;sizes(clamp(w/18500,1,2.4));if(!old||G.ws!=ws0)drawGut()}if(G.lx)focus()}
-function sizes(s){s=Math.min(s,1.7);G.gs=s;dots();G.num.setAttribute('font-size',400*Math.min(s,1.25))}
+function sizes(s){s=Math.min(s,1.7);G.gs=s;dots();const q=$('score'),a=Math.min(q.clientWidth/G.W,q.clientHeight/((G.bot-G.top)*(G.stack?.rows.length||1)));G.num.setAttribute('font-size',clamp(13/a,170,330))}
 function dots(){if(!G.V)return;const l=G.stack?0:G.V.x,e=l+(G.stack?G.W-GUT-80:G.V.w),R=90*(G.gs||1);G.grip.forEach(g=>{const x=g.x??1e9,d=x>l-60&&x<l+R?l+R-x:x<e+60&&x>e-R?e-R-x:0,k=d+','+G.gs;g.nx=d;if(g.k!==k){g.k=k;for(const c of[...g.children].slice(1))c.setAttribute('transform',`translate(${d},0) scale(${G.gs||1})`)}})}
 function setStack(q){cancelAnimationFrame(G.va);G.to=null;unstack();const M=G.m,H=G.bot-G.top,rows=[];for(let i=q.ws;i<=q.we;i+=q.per){const e=Math.min(q.we,i+q.per-1);rows.push({ws:i,we:e,x:M[i-1].cx,r:M[e-1].r,y:rows.length*H})}
  M.forEach((m,i)=>{const o=rows.find(o=>i+1>=o.ws&&i+1<=o.we),d=o?'':'none';if(m.d!==d)m.el.style.display=m.d=d;G.nums[i].style.display=d;if(o)for(const e of[m.el,G.nums[i]])e.setAttribute('transform',`translate(${-o.x},${o.y})`)});
@@ -303,7 +309,7 @@ function spot(x,end){if(!G.stack)return{x,y:0};const o=G.stack.rows.find(o=>end?
 function goView(x,w,ms=240){cancelAnimationFrame(G.va);const a=G.V;G.to={x,w};if(!a||calm.matches||!ms){setView(x,w);G.to=null;return}const t0=performance.now(),f=now=>{const k=clamp((now-t0)/ms,0,1),e=ease(k);setView(a.x+(x-a.x)*e,k<1?a.w+(w-a.w)*e:w);if(k<1)G.va=requestAnimationFrame(f);else G.to=null};G.va=requestAnimationFrame(f)}
 function windowAt(ws,n,ms){ws=clamp(ws,1,Math.max(1,N-n+1));const a=G.m[ws-1],b=G.m[Math.min(N,ws+n-1)-1];G.n=n;goView(a.cx,b.r-a.cx+20,ms)}
 const seen=m=>{const v=G.to||G.V,q=G.m[m-1];return q.cx>=v.x-40&&q.r<=v.x+v.w+40}; // is this whole measure in view
-function drawGut(){G.gut.replaceChildren();G.cur.setAttribute('y',G.top+440+G.ex);G.cur.setAttribute('height',G.bot-G.top-460-G.ex);G.cur.setAttribute('fill','#121214');(G.stack?.rows||[{ws:G.ws,y:0}]).forEach(gutRow)}
+function drawGut(){G.gut.replaceChildren();G.cur.setAttribute('y',G.top+G.mt-80);G.cur.setAttribute('height',G.bot-G.top-G.mt+60);G.cur.setAttribute('fill','#121214');(G.stack?.rows||[{ws:G.ws,y:0}]).forEach(gutRow)}
 function gutRow({ws,y:dy}){const g=G.mk('g',{transform:`translate(0,${dy})`},G.gut),L=GUT-880,s=G.staff;
  s.forEach(([y0,y1],i)=>{const k=SK[i],off=S.off.includes(k),c=G.mk('g',{class:(partOf[k]!=S.me?'g':'')+(off?' hoff':'')},g),my=(y0+y1)/2,b=G.mk('g',{class:'hand'+(off?' no':''),role:'button','aria-pressed':!off,'aria-label':`${P.find(p=>p.id==partOf[k]).name} ${HAND(k)=='RH'?'right':'left'} hand`},g);G.mk('rect',{x:L-800,y:my-270,width:590,height:540,rx:270},b);G.mk('text',{x:L-510,y:my+105,'text-anchor':'middle','font-size':300,'font-weight':650},b).textContent=HAND(k);if(off)G.mk('path',{d:`M${L-740} ${my+150}L${L-280} ${my-150}`},b);for(let q=0;q<5;q++)G.mk('path',{d:`M${L} ${y0+(y1-y0)*q/4}H${GUT+1}`,'stroke-width':13,stroke:'#000'},c);
   const name=clefAt(k,ws),cl=G.clef[name],e=cl.el.cloneNode(true),x=G.m[0].x;e.setAttribute('transform',`translate(${L-x+20},${y0-cl.y})`);c.append(e)});
@@ -331,11 +337,11 @@ function tAt(x){let lo=0,hi=N*LEN/BEAT;while(hi-lo>1){const m=(lo+hi)>>1;if(bx(m
 /* Focus: music outside the loop is softly out of focus. Panes of glass over the score, so nothing in it is redrawn. */
 const panes=[],edges=[0,1].map(()=>{const d=document.createElement('div');d.className='edge';return d});
 function focus(){const q=$('score'),R=G.stack?G.stack.rows:G.V?[{x:G.V.x,r:G.V.x+G.V.w,y:0}]:[],H=G.bot-G.top,vh=H*(G.stack?R.length:1),W=q.clientWidth,h=q.clientHeight,a=Math.min(W/G.W,h/vh),ox=(W-G.W*a)/2+GUT*a,oy=(h-vh*a)/2;let n=0;
- const put=(o,x,x2,side)=>{if(x2-x<30)return;let d=panes[n];if(!d){d=panes[n]=document.createElement('div');q.append(d)}n++;d.className='pane '+side;d.style.cssText=`left:${ox+(x-o.x)*a}px;width:${(x2-x)*a}px;top:${oy+(o.y+425+G.ex)*a}px;height:${(H-755)*a}px;--blur:${clamp(a*58,1.6,3.2)}px`};
+ const put=(o,x,x2,side)=>{if(x2-x<30)return;let d=panes[n];if(!d){d=panes[n]=document.createElement('div');q.append(d)}n++;d.className='pane '+side;d.style.cssText=`left:${ox+(x-o.x)*a}px;width:${(x2-x)*a}px;top:${oy+(o.y+G.mt-95)*a}px;height:${(G.ext[1]-G.ext[0]+95)*a}px;--blur:${clamp(a*58,1.6,3.2)}px`};
  if(G.lx)for(const o of R){put(o,o.x,Math.min(G.lx[0],o.r),G.lx[0]<o.r?'before':'');{const x=Math.max(G.lx[1],o.x);put(o,x,o.r,x>o.x?'after':'')}}
  for(let i=n;i<panes.length;i++)panes[i].className='pane off';
  // a line of dots drifts through the music to each handle
- G.grip.forEach((g,i)=>{const d=edges[i],v=G.stack?0:G.V?.x,x=g.x-v,on=G.lx&&g.style.visibility!='hidden'&&x>-60&&x<(G.stack?G.W:G.V.w+60);if(!d.isConnected)q.append(d);d.hidden=!on;if(on)d.style.cssText=`transform:translate(${ox+(x+g.nx)*a-2}px,${oy+(g.y+(G.up?155:425))*a}px);height:${(G.up?H-215:H-640)*a}px`;d.classList.toggle('up',G.up)})}
+ G.grip.forEach((g,i)=>{const d=edges[i],v=G.stack?0:G.V?.x,x=g.x-v,on=G.lx&&g.style.visibility!='hidden'&&x>-60&&x<(G.stack?G.W:G.V.w+60);if(!d.isConnected)q.append(d);d.hidden=!on;if(on)d.style.cssText=`transform:translate(${ox+(x+g.nx)*a-2}px,${oy+(g.y+(G.up?G.ry-G.top:G.mt-95))*a}px);height:${(G.up?G.bot-60-G.ry:G.ry-G.top-G.mt+95)*a}px`;d.classList.toggle('up',G.up)})}
 let adjT;function adjusting(ms=450){const c=$('score').classList;c.add('adj');clearTimeout(adjT);adjT=setTimeout(()=>c.remove('adj'),ms)}
 function putLoop(x,x2){G.lx=[x,x2];const y=G.ry-18;
  G.loop.setAttribute('d',(G.stack?.rows||[{x:0,r:1e9,y:0}]).map(o=>{const a=Math.max(x,o.x),b=Math.min(x2,o.r);return b>a?`M${a-o.x} ${y+o.y}H${b-o.x}v36H${a-o.x}z`:''}).join(''));
@@ -372,7 +378,7 @@ function dragScore(v){const ctm=()=>G.win.getScreenCTM(),rowOf=e=>{const m=ctm()
  const hand=e=>{const m=ctm(),x=(e.clientX-m.e)/m.a-(G.stack?0:G.V.x),y=(e.clientY-m.f)/m.d-(G.stack?rowOf(e).y:0),s=G.staff;if(x>-60||x<-GUT||y<s[0][0]-500||y>s.at(-1)[1]+500)return null;let b=0;s.forEach((q,i)=>{if(Math.abs((q[0]+q[1])/2-y)<Math.abs((s[b][0]+s[b][1])/2-y))b=i});return SK[b]},label=e=>{const m=ctm();return(e.clientX-m.e)/m.a-(G.stack?0:G.V.x)<-900&&hand(e)};
  dragger($('stage'),{hit,hand,down(g){g.t=tAt(X(g.e));const x=X(g.e),a=bx(S.a),b=bx(S.b);if(S.loop&&b>=G.V.x-20&&a<=G.V.x+G.V.w+20){const k=pick(x,a,b);hold1(g,k,(k=='a'?a:b)-x,hit(g.e,g.mouse))}else{g.fix=clamp(Math.round(g.t/BEAT)*BEAT,0,N*LEN);g.off=0}},
   frame(g){const now=performance.now(),dt=Math.min(.05,(now-g.last)/1000);g.last=now;const m=ctm(),L=m.e+G.V.x*m.a,R=m.e+(G.V.x+G.V.w)*m.a,c=g.e.clientX,z=34,go=c-g.x0,pull=(d,room,past)=>{const th=clamp(room*.3,4,14);return d>th?clamp(Math.min(past,d-th)/clamp(room-th-3,8,60),0,1):0},p=G.stack?0:c>R-z?pull(go,innerWidth-g.x0,c-R+z):c<L+z&&G.V.x>G.m[0].cx+1?-pull(-go,g.x0,L+z-c):0; // pull outwards at an edge and the music glides on, gently at first
-   if(p&&!g.end)reach(p,Math.abs(p)*13500*dt,bx(g.fix));settle(g);stretch(g,X(g.e)+(g.end&&g.ease?0:g.off),BEAT)},
+   if(p&&!g.end)reach(p,Math.abs(p)*10000*dt,bx(g.fix));settle(g);stretch(g,X(g.e)+(g.end&&g.ease?0:g.off),BEAT)},
   label,press(e){const k=label(e);if(k)setHand(k);return !!k},
   tap(g){const k=hand(g.e);if(k){setHand(k);return}const s=(mOf(Math.min(g.t,N*LEN-1e-3))-1)*LEN;jump(S.loop&&g.t>=S.a&&g.t<S.b?Math.max(S.a,s):s)}})}
 /* ---------- interface ---------- */

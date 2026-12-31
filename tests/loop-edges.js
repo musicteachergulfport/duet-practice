@@ -1,7 +1,7 @@
 const {open,ok,O}=require('./lib.js');
 const look=p=>p.evaluate(()=>{const e=[...document.querySelectorAll('.edge')],g=duet.G.grip;return e.map((d,i)=>{const r=d.getBoundingClientRect(),c=[...g[i].children].slice(1).map(x=>x.getBoundingClientRect())[0];return d.hidden?null:{dx:+(r.x+2-c.x-c.width/2).toFixed(1),dy:+((duet.G.up?r.top:r.bottom)-c.y-c.height/2).toFixed(1),h:Math.round(r.height),y:getComputedStyle(d,'::before').transform}})});
 const info=p=>p.evaluate(()=>{const c=duet.G.grip.map(g=>{const r=g.querySelector('circle').getBoundingClientRect();return r.x+r.width/2}),b=document.querySelector('.pane.before'),a=document.querySelector('.pane.after'),R=duet.G.loop.getBoundingClientRect();return[c[0]-(b?b.getBoundingClientRect().right:c[0]),c[1]-(a?a.getBoundingClientRect().left:c[1]),duet.G.stack?0:c[0]-R.left,duet.G.stack?0:c[1]-R.right].map(v=>+v.toFixed(1))});
-const lined=async p=>(await info(p)).every(v=>Math.abs(v)<6);
+const lined=async p=>(await info(p)).every(v=>Math.abs(v)<7); // at the page edge a dot sits up to its own radius inside
 const good=e=>e.length==2&&e.every(q=>q&&Math.abs(q.dx)<1&&Math.abs(q.dy)<3&&q.h>60);
 (async()=>{await Promise.all([[1180,820,18,26],[820,1180,32,64],[1920,950,16,24],[1180,820,0,8]].map(async([w,h,a,z],n)=>{const[b,p]=await open(n==1?'P':'S',w,h),N=`${w} beats ${a}-${z}`;
  await p.evaluate(([a,z])=>duet.setLoop(a,z,true),[a,z]);await p.waitForTimeout(700);const e=await look(p);ok(N+': dots, rail ends and blur edges line up',good(e)&&(await lined(p)),JSON.stringify(await info(p))+'',JSON.stringify(e));

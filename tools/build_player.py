@@ -16,7 +16,7 @@ s = json.loads((d / 'score.json').read_text())
 xml = re.sub(r'<print [^>]*/>', '', (d / 'score.musicxml').read_text())
 tk = verovio.toolkit()
 tk.setOptions(dict(breaks='none', pageWidth=60000, pageHeight=3000, adjustPageHeight=True, adjustPageWidth=True, scale=100, header='none',
-                   footer='none', mnumInterval=0, spacingStaff=7, spacingSystem=3, svgViewBox=True, spacingNonLinear=.6, spacingLinear=.3))
+                   footer='none', mnumInterval=0, spacingStaff=7, spacingSystem=3, svgViewBox=True, spacingNonLinear=.6, spacingLinear=.22))
 assert tk.loadData(xml)
 svg = tk.renderToSVG(1)
 svg = re.sub(r'<style.*?</style>|<desc>.*?</desc>', '', svg, flags=re.S)
@@ -52,7 +52,7 @@ for m in s['measures']:
 data = dict(title=s['title'], composer=s['composer'], meter=s['meter'], tempo=s['tempo'], length=s['length'], staves=s['staves'],
             parts=[dict(id=k, **v) for k, v in s['parts'].items()], measures=meas,
             dynamics={p: [x for x in v if x['mark'] != 'legato'] for p, v in s['dynamics'].items()},
-            sections=s['sections'], spots=s['spots'], key=re.sub(r'\W+', '-', d.name))
+            sections=s['sections'], systems=[n for pg in s['systems'] for n in pg], spots=s['spots'], key=re.sub(r'\W+', '-', d.name))
 pj = json.loads((d / 'piano.json').read_text())
 # a starter set first (every third recording, medium strength): enough to begin playing. The rest follow by strength.
 starter = [c for c in pj['clips'] if c['l'] == 1][::3]
