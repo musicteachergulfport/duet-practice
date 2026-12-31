@@ -107,6 +107,20 @@ Verovio, adds sound) → `dist/index.html`.
 Decided against: blue and berry part colours, a headline font. Parked: progress and rewards, phone and Chromebook
 layouts, keyboard shortcuts.
 
+## In progress: "Check my playing"
+The student plays alone on an acoustic piano, the iPad listens and marks the notes in real time. Agreed with the user:
+it goes in a row at the top of the Practice panel (no new button or tab), steady tempo, one pass per check, the app
+silent except for the count-in, marks while playing and a summary at the end. Right: green. Early or late: green with an
+arrow. Missed: orange ring. Wrong key: orange x. Not sure: no mark. Accuracy matters more than keeping the sound on the iPad.
+- Done: the engine (`player/listen.js`, model in `player/ear.json`, made by `tools/ear/`), `openEar` in `template.html`
+  (microphone → audio thread → worker), and a hidden test screen, `player/listen-test.js`, at `#listen-test`.
+- Next: try it on the user's own piano. Targets there: 95% of right notes accepted, under 2% called wrong, 80% of mistakes caught,
+  marks within about 100 ms. Then the real screen, then an expert check of the whole take (Transkun, MIT licence, was the
+  candidate; not tried yet).
+- Hard cases: a note an octave above another struck with it, and Secondo in general. A clear wrong key beside such a note outweighs it.
+- Recordings from the user's piano never go into the repository. The microphone needs https or localhost.
+- `tests/listen.js` measures accuracy on the app's own piano; `tests/listen-screen.js` runs the test screen with a pretend microphone.
+
 ## Known limits
 - Tested only in Chromium at iPad and PC sizes, never on a real iPad or in Safari. Blur and touch deserve a check there.
 - When a drag zooms out at the page edge, frames are slower (about 15 a second on a slowed-down processor).

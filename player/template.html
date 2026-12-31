@@ -109,6 +109,7 @@ input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#3d3
 <div class="start" id="start"><div><h1 id="st"></h1><p id="ss"></p><button class="upd" id="upd" hidden>New version ready: Update</button></div><div><p class="q">Which part are you playing?</p><div class="pick" id="pick"></div></div><p>You can switch at any time. <span id="load">Loading the piano…</span></p><p class="cr">Piano: Splendid Grand, a Steinway recorded by AKAI (public domain), mapped by kinwie, toned for this page. Percussion: Versilian Community Sample Library and Karoryfer Samples (CC0).</p></div>
 <div id="raw" style="position:absolute;left:0;top:0;width:2000px;height:100px;overflow:hidden;opacity:0;pointer-events:none">%%SVG%%</div>
 <script type="application/json" id="data">%%DATA%%</script>
+<script type="application/json" id="ear">%%EAR%%</script>
 <script>
 {
 const $=i=>document.getElementById(i),$$=(q,r=document)=>[...r.querySelectorAll(q)],NS='http://www.w3.org/2000/svg';
@@ -463,6 +464,22 @@ document.addEventListener('pointerdown',()=>{if(ac&&ac.state!='running')ac.resum
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.code=='Space'&&S.me&&e.target.tagName!='BUTTON'){e.preventDefault();$('play').click()}});
 layout();ui();
+/* ---------- listening to a real piano ---------- */
+%%LISTEN%%
+/* Opens the microphone. sound -> audio thread -> worker, so drawing never delays it. onFrame({t,P,loud}) with t on the clock of ac; onSound(samples) for a recording. */
+async function openEar(onFrame,onSound){
+ if(!navigator.mediaDevices?.getUserMedia)throw Error('This browser gives no access to a microphone.');
+ audio();const session=x=>{try{if(navigator.audioSession)navigator.audioSession.type=x}catch(e){}};session('play-and-record');let st,node,src,w,mute,shut=false;
+ const close=()=>{if(shut)return;shut=true;st?.getTracks().forEach(t=>t.stop());src?.disconnect();node?.disconnect();mute?.disconnect();w?.terminate();session('playback')};
+ try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});
+  await ac.resume();const url=(s)=>URL.createObjectURL(new Blob([s],{type:'text/javascript'}));
+  if(!ac.earReady){await ac.audioWorklet.addModule(url(`registerProcessor('ear-in',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(512);this.n=0;this.port.onmessage=e=>{this.o=e.data}}process(i){const x=i[0][0];if(!this.o)return true;for(let k=0;k<128;k++){if(!this.n)this.t=currentTime+k/sampleRate;this.b[this.n++]=x?x[k]:0;if(this.n==512){this.o.postMessage([this.t,this.b],[this.b.buffer]);this.b=new Float32Array(512);this.n=0}}return true}})`));ac.earReady=true}
+  w=new Worker(url(`${listenEar}\n${listenModel}\nlet ear,t0=null,busy=0,out=[];onmessage=e=>{const{J,rate,port}=e.data;ear=listenEar(listenModel(J),rate,(t,P,loud)=>out.push({t:t0+t,P:P.slice(),loud}));port.onmessage=e=>{const[t,b]=e.data;if(t0==null)t0=t;const c=performance.now();ear.push(b);busy=busy*.98+.02*(performance.now()-c)/(b.length/rate*1000);postMessage({f:out,b,t,busy},[b.buffer]);out=[]}}`));
+  const ch=new MessageChannel;w.postMessage({J:JSON.parse($('ear').textContent),rate:ac.sampleRate,port:ch.port2},[ch.port2]);
+  w.onmessage=e=>{if(shut)return;const{f,b,t,busy}=e.data;onSound?.(b,t,busy);f.forEach(onFrame)};
+  node=new AudioWorkletNode(ac,'ear-in',{numberOfInputs:1,numberOfOutputs:1});node.port.postMessage(ch.port1,[ch.port1]);src=ac.createMediaStreamSource(st);mute=ac.createGain();mute.gain.value=0;src.connect(node);node.connect(mute);mute.connect(ac.destination);
+  return{close,settings:st.getAudioTracks()[0].getSettings()}}catch(e){close();throw e}}
+%%LISTENTEST%%
 /* offline render of any passage, for checking the sound */
 const jam=async(id,bars,bpm,piano)=>{await loading;const o=S.rhythm;S.rhythm=id;const spq=60/bpm,c=new OfflineAudioContext(2,Math.ceil((bars*4*spq+1.5)*48000),48000),g=graph(c);g.br.gain.value=curveV(70)*.95;groove(0,bars*4,.1,spq,1,c,g.br);S.rhythm=o;
  if(piano)EV.filter(e=>e.t<bars*4).forEach(e=>perform(e,.1+e.t*spq,spq,(m,w,d,v,p)=>note(m,w,d,v,p,c,g.bp[p])));return c.startRendering()};
