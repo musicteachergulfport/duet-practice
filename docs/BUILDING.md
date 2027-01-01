@@ -94,7 +94,9 @@ Verovio, adds sound) → `dist/index.html`.
   Measure smoothness in Safari's engine: `tests/webkit.py` (needs `apt-get install webkit2gtk-driver xvfb`). On a real iPad, the address ending in `#fps` (`player/speed.js`) has a speed test and shows the
   frame rate of each movement. Low Power Mode holds Safari to 30 frames a second; no page can change that.
 - `G.win.getScreenCTM` is our own `screen()`: Safari has been known to leave CSS transforms out of its answer.
-- The other part is grey; mine is black. Black lacquer surround, white page, crimson for the loop.
+- The other part is grey; mine is black. The look is a piano: ebony surround, white page, ivory text, **crimson only for the loop, brass for whatever is
+  switched on or chosen, and Play as the only solid ivory button**. No boxes inside boxes: the bottom bar is one surface, choices are words with a brass line.
+- Start page: lying down the halves are as on the bench (Secondo left, Primo right), upright as in the score (Primo above).
 - Playing hides everything except score, measure number, tempo, metronome, Pause and repeat count.
 - Measure numbers over the music are small and only where the printed score starts a new line (`systems:` in
   `score.txt`), never over every measure. Notes are spaced tightly (`spacingLinear` in `build_player.py`) so that four

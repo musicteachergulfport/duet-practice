@@ -5,32 +5,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <style>
-/* Black lacquer, white sheet, and the crimson felt above the keys: red always means the loop. */
-:root{color-scheme:dark;--bg:#0c0c0e;--ink:#f4f2ee;--dim:#a3a1a6;--box:#1a1a1d;--c2:#2a2a2e;--on:#f4f2ee;--onf:#121214;--P:#f4f2ee;--S:#f4f2ee;--me:var(--ink);--met:#eee;--grey:#8d8b90;--loop:#b5122e;--loopl:#d8213f}
-.stage{--ink:#121214;--dim:#66646a;--c2:#f1f0ed;--on:#121214;--onf:#fff;color:var(--ink)}
+/* A piano: ebony case, ivory keys, brass pedals, and the crimson felt above the keys. Red always means the loop. Brass means switched on. Play is the only solid ivory button. */
+:root{color-scheme:dark;--bg:#14100d;--ink:#f6f0e2;--dim:#aba093;--box:#211b16;--c2:#2e2620;--on:#f6f0e2;--onf:#14100d;--brass:#dcb56b;--glow:#3b2e1a;--P:#f6f0e2;--S:#f6f0e2;--me:var(--ink);--met:#eee;--grey:#8d8b90;--loop:#b5122e;--loopl:#d8213f}
+.stage{--ink:#121214;--dim:#66646a;--c2:#f1f0ed;--on:#121214;--onf:#fff;--brass:#121214;color:var(--ink)}
 *{box-sizing:border-box;margin:0;min-width:0}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-body{font:16px/1.3 -apple-system,"SF Pro Text",Inter,"Helvetica Neue",Arial,sans-serif;background:#08080a;color:var(--ink);font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{font:16px/1.3 -apple-system,"SF Pro Text",Inter,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;border:0;background:none;min-height:44px;padding:0 14px;border-radius:10px;white-space:nowrap;touch-action:manipulation;cursor:pointer}
 button:active{opacity:.75}:focus-visible{outline:2px solid var(--loopl);outline-offset:2px}
 [hidden]{display:none!important}
 .app{position:fixed;inset:0;display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 .row{display:flex;align-items:center;gap:12px}.sp{flex:1}
 h1{font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}h1 span{font-weight:400;color:var(--dim)}
-.seg{display:flex;background:var(--c2);border-radius:12px;padding:2px;flex:none}.seg button{color:var(--dim)}
-.seg [aria-pressed=true]{background:var(--on);color:var(--onf);font-weight:600}
+.seg{display:flex;flex:none}.seg button{color:var(--dim);border-radius:6px;position:relative}
+.seg [aria-pressed=true]{color:var(--brass);font-weight:600}.seg [aria-pressed=true]::after{content:'';position:absolute;left:12px;right:12px;bottom:5px;height:2px;border-radius:1px;background:var(--brass)}
 /* the menu bar: title, place in the piece, what you hear, who plays, loop */
-.top{gap:14px}.top h1{flex:none}.top .sl{min-width:110px}.top .k{margin-right:-6px}.top .seg{padding:2px;border-radius:10px}.top button{min-height:38px;padding:0 12px;font-size:15px;border-radius:8px}.top input{height:42px}.top .sq{width:38px;padding:0;font-size:20px}.place{flex:1;display:flex;align-items:center;gap:8px}.loopb{width:86px;flex:none;font-weight:600}
+.top{gap:14px}.top h1{flex:none}.top .sl{min-width:110px}.top .k{margin-right:-16px}.top button{min-height:42px;padding:0 10px;font-size:15px}.top .seg [aria-pressed=true]::after{left:10px;right:10px}.top .sq{width:34px;padding:0;font-size:22px;background:none;color:var(--dim)}.top input{height:42px}.place{flex:1;display:flex;align-items:center;gap:6px}.loopb{width:86px;flex:none;font-weight:600}
 /* while playing: only the score, measure number, tempo, metronome and Pause */
 .playing .top,.playing .only-port,.playing .panel,.playing .hint{display:none}.playing .tabs{visibility:hidden}
 .stage{touch-action:none}.score>svg{touch-action:none}
-.stage{flex:1;min-height:0;background:#fff;border-radius:14px;display:flex;flex-direction:column;padding:8px 8px 6px}.count{padding:0 8px}
+.stage{flex:1;min-height:0;background:#fff;border-radius:5px;display:flex;flex-direction:column;padding:8px 8px 6px}.count{padding:0 8px}
 /* one thin line above the music: measure number on the left, loop or hint on the right */
 .count{display:flex;align-items:baseline;justify-content:space-between;gap:16px;height:24px;line-height:24px;flex:none;font-size:15px}.m{flex:none;color:var(--dim)}.m b{font-size:21px;font-weight:700;color:var(--ink);margin-left:3px}
 .info{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim);text-align:right}.info b{color:var(--ink)}
 .score{position:relative;flex:1;min-height:0}.score>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* the music is one long film behind a window. Every measure is a picture (layer) of its own, drawn before it comes into view; scrolling only slides the film */
-.clip{position:absolute;overflow:hidden}.film{position:absolute;left:0;top:0;will-change:transform;transform-origin:0 0}.film{pointer-events:none}.card,.grip{position:absolute;left:0;top:0;overflow:visible;will-change:transform}.card .num{font-size:var(--num);font-weight:700}.rail{position:absolute;left:0;top:0;background:var(--loop);will-change:transform}.now{position:absolute;left:0;top:0;background:#121214;opacity:.13;will-change:transform;transition:opacity .25s}.now.away{opacity:0;transition-duration:.12s}
+.clip{position:absolute;overflow:hidden}.film{position:absolute;left:0;top:12px;will-change:transform;transform-origin:0 0}.film{pointer-events:none}.card,.grip{position:absolute;left:0;top:0;overflow:visible;will-change:transform}.card .num{font-size:var(--num);font-weight:700}.rail{position:absolute;left:0;top:0;background:var(--loop);will-change:transform}.now{position:absolute;left:0;top:0;background:#121214;opacity:.13;will-change:transform;transition:opacity .25s}.now.away{opacity:0;transition-duration:.12s}
 /* the count before a repeat: large enough to read from the piano, see-through so the music stays readable */
 .big1{position:absolute;inset:0;z-index:2;display:grid;place-items:center;pointer-events:none;color:var(--loop);opacity:.34;font-size:min(56vh,60vw);font-weight:750;line-height:1}
 .pane{position:absolute;pointer-events:none;background:#fff8;-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));transition:background .25s}.pane.off{display:none}
@@ -44,43 +44,44 @@ h1{font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overfl
 .hoff{opacity:.16}.hand{cursor:pointer}.hand rect{fill:#121214}.hand text{fill:#fff}.hand.no rect{fill:none;stroke:#cfcdd0;stroke-width:18}.hand.no text{fill:#a09ea4}.hand.no path{stroke:#a09ea4;stroke-width:26;stroke-linecap:round}
 .g{color:var(--grey);fill:var(--grey)}.strip .g path,.g path{stroke:var(--grey)}
 .bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px}
-.box{background:var(--box);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.box{padding:0 4px 0 14px;display:flex;align-items:center;gap:10px}
 .go{display:flex;gap:6px}
-.play{background:var(--on);color:var(--onf);font-weight:650;font-size:18px;width:138px;min-height:72px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:12px}
-.play svg,.back svg{fill:currentColor}.back{background:var(--box);min-height:72px;width:52px;padding:0;border-radius:14px}
+.play{background:var(--on);color:var(--onf);font-weight:650;font-size:18px;width:146px;min-height:72px;border-radius:3px 3px 12px 12px;box-shadow:inset 0 -4px #cdc2aa;padding-bottom:3px;display:flex;align-items:center;justify-content:center;gap:12px}
+.play svg,.back svg{fill:currentColor}.back{min-height:72px;width:48px;padding:0;color:var(--dim)}
 .big{font-size:34px;font-weight:700;line-height:1;width:68px}.k{font-size:13px;color:var(--dim);white-space:nowrap}
-.btn{background:var(--c2)}.btn.on{background:var(--on);color:var(--onf);font-weight:600}.btn.on[data-loop]{background:var(--loop);color:#fff}.sq{width:44px;padding:0;font-size:22px;flex:none}
+.btn{background:var(--c2)}.btn.on{background:var(--glow);color:var(--brass);font-weight:600}.chk .btn.on{background:var(--brass);color:var(--onf)}.btn.on[data-loop]{background:var(--loop);color:#fff}.sq{width:44px;padding:0;font-size:22px;flex:none;border-radius:50%}.tabs,.only-port{gap:4px}[data-tab].btn:not(.on){background:none}#metro small{display:block;font-size:12px;font-weight:400}
 .sl{flex:1;position:relative;display:flex;min-width:60px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;touch-action:none;--v:50%}
-input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--ink) var(--v),#3d3d42 var(--v))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px #000a}
-input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#3d3d42}
-.goal{position:absolute;top:0;width:0;pointer-events:none;border-left:2px solid var(--ink);height:11px}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--brass) var(--v),#4a4037 var(--v))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:#f6f0e2;border:0;box-shadow:0 1px 4px #000a}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#4a4037}
+.goal{position:absolute;top:0;width:0;pointer-events:none;border-left:2px solid var(--brass);height:11px}
 .goal span{position:absolute;top:33px;left:-31px;width:60px;text-align:center;font-size:12px;color:var(--dim)}
-.panel{background:var(--box);border-radius:14px;padding:12px 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 34px}
-.panel h2{font-size:16px;font-weight:650;margin-bottom:2px}.f{display:flex;align-items:center;gap:10px;min-height:50px}.f>.n{flex:0 0 108px}.f>.w{flex:1}.f output{width:34px;text-align:right}
+.panel{background:var(--box);border-radius:8px;padding:12px 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 34px}
+.panel h2{font-size:16px;font-weight:650;margin-bottom:2px}.f{display:flex;align-items:center;gap:10px;min-height:50px}.f>.n{flex:0 0 122px;line-height:1.2}.f>.w{flex:1}.f output{width:34px;text-align:right}
 .chk{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:44px}#p-test{padding:8px 8px 8px 18px}.chk p{flex:1;font-size:17px;line-height:1.3}.chk .btn{padding:0 16px;flex:none;white-space:nowrap}.checking .box:not(.tabs)>:not(#metro){opacity:.35;pointer-events:none}
 .strip .ck-right .notehead{fill:#128a48;color:#128a48}.strip .ck{stroke:none}.strip .ring{fill:none;stroke:#e0660a;stroke-width:42}.strip .arrow{fill:#128a48}.strip .cross{fill:none;stroke:#e0660a;stroke-width:60;stroke-linecap:round}
 .f.mute .n:after{content:"off in this mode";display:block;font-size:12px;color:var(--dim)}
-.sw{width:52px;min-height:44px;padding:0;flex:none;position:relative}.sw:before{content:"";position:absolute;inset:6px 0;border-radius:16px;background:#4a4a50}
+.sw{width:52px;min-height:44px;padding:0;flex:none;position:relative}.sw:before{content:"";position:absolute;inset:6px 0;border-radius:16px;background:#564b41}
 .sw:after{content:"";position:absolute;left:3px;top:9px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .12s}
-.sw[aria-checked=true]:before{background:var(--on)}.sw[aria-checked=true]:after{left:23px;background:#121214}
+.sw[aria-checked=true]:before{background:var(--brass)}.sw[aria-checked=true]:after{left:23px;background:var(--bg)}
 .f .seg{margin-left:auto}
-.rw{grid-column:span 2}.rgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.rgrid button{background:var(--c2);padding:4px 6px;line-height:1.2;min-height:50px;font-weight:600;font-size:15px;white-space:normal}.rgrid small{display:block;font-weight:400;font-size:11.5px;color:var(--dim)}.rgrid .on{background:var(--on);color:var(--onf)}.rgrid .on small{color:#55535a}
+.rw{grid-column:span 2}.rgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.rgrid button{background:none;text-align:left;padding:4px 8px;line-height:1.2;min-height:50px;font-weight:600;font-size:15px;white-space:normal}.rgrid small{display:block;font-weight:400;font-size:11.5px;color:var(--dim)}.rgrid .on{background:var(--glow);color:var(--brass)}.rgrid .on small{color:var(--brass)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;min-height:50px;align-content:flex-start}.chips .btn{padding:0 12px;font-size:15px}.chips .off{color:var(--dim);text-decoration:line-through}.sm button{padding:0 9px;font-size:15px}
-.start{position:fixed;inset:0;z-index:5;background:linear-gradient(#26262a,#0d0d0f 45%,#09090a);display:flex;flex-direction:column;justify-content:center;gap:34px;padding:0 max(24px,8vw)}
-.start h1{font-size:40px;letter-spacing:-.02em;white-space:normal}.start p{color:var(--dim);font-size:19px;margin-top:6px}
-.upd{background:var(--loop);color:#fff;font-weight:600}.start .upd{margin-top:16px;font-size:18px;padding:0 20px;justify-self:start}.info .upd{min-height:24px;height:24px;line-height:24px;border-radius:7px;padding:0 12px;font-size:14px;vertical-align:top}
-.start .cr{font-size:13px;margin-top:-20px}.start a{color:inherit}
-.start .q{margin-bottom:14px;color:var(--ink)}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:20px}.pick button{white-space:normal;text-align:left;color:#fff;padding:34px 32px;border-radius:18px;font-size:18px;line-height:1.4}
-.pick [data-v=P]{background:#f4f2ee;color:#121214}.pick [data-v=S]{background:#1d1d20;box-shadow:inset 0 0 0 1px #46464c}%%ART%%.pick .art{height:min(46vh,44vw);min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;padding:22px 26px;background-size:cover;background-position:50% 60%;color:#fff;box-shadow:inset 0 0 0 1px #ffffff2e,0 18px 50px #0009;text-shadow:0 1px 8px #000}
-.pick b{display:block;font-size:36px;line-height:1.2;margin-bottom:8px}
+/* the start: two seats at one piano. Lying down as on the bench (Secondo left, Primo right), upright as in the score (Primo above). */
+.start{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr) auto;column-gap:24px;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.start>.hd{padding:26px 32px 20px;display:flex;align-items:end;gap:8px 28px}.start h1{font-size:38px;line-height:1.1;letter-spacing:-.022em;white-space:normal}.start .hd p{color:var(--dim);font-size:16px;margin-top:5px}.start .hd .q{margin-left:auto;color:var(--ink);font-size:22px;line-height:1.2;text-align:right}
+.start .ft{padding:12px 32px 14px;color:var(--dim);font-size:12.5px;line-height:1.4}.start .ft b{color:var(--ink);font-size:15px;font-weight:400;display:block;margin-bottom:2px}
+.start.gone{opacity:0;pointer-events:none;transition:opacity .38s ease-out}.start.gone .chosen{transform:scale(1.035);transition:transform .38s ease-out}
+.upd{background:var(--loop);color:#fff;font-weight:600}.start .upd{margin-top:12px;font-size:17px;padding:0 20px}.info .upd{min-height:24px;height:24px;line-height:24px;border-radius:7px;padding:0 12px;font-size:14px;vertical-align:top}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:4px;height:100%}.pick button{white-space:normal;text-align:left;color:#fff;border-radius:0;font-size:18px;line-height:1.35;padding:34px 32px}.pick [data-v=S]{order:-1}
+.pick [data-v=P]{background:#f6f0e2;color:#14100d}.pick [data-v=S]{background:var(--c2)}%%ART%%.pick .art{display:flex;flex-direction:column;justify-content:flex-end;padding:26px 32px;background-size:cover;background-position:50% 60%;color:#fff;text-shadow:0 1px 8px #000}
+.pick b{display:block;font-size:60px;line-height:1;letter-spacing:-.03em;margin-bottom:10px}
 .only-port{display:none}
-@media(orientation:portrait){.only-port{display:flex}.only-land{display:none!important}.top h1 span{display:none}.bar{grid-template-columns:auto minmax(0,1fr)}.panel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(orientation:portrait){.only-port{display:flex}.only-land{display:none!important}.pick{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.pick [data-v=S]{order:0}.start>.hd{flex-wrap:wrap}.start .hd .q{margin-left:0;width:100%;text-align:left}.bar{grid-template-columns:auto minmax(0,1fr)}.panel{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #metro{width:104px;padding:0 6px;flex:none;white-space:normal;line-height:1.15;font-size:15px}
 @media(max-width:850px){.count{font-size:14px}.panel{gap:4px 20px}.f>.n{flex-basis:84px}}
-@media(max-width:1100px){.top h1 span{display:none}}
+.top h1 span{display:none}
 @media(orientation:landscape) and (max-height:760px){.app{gap:8px}.f{min-height:46px}.play,.back{min-height:64px}}
 </style></head><body>
 <div class="app" id="app">
@@ -108,7 +109,7 @@ input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#3d3
   <div class="box only-land tabs"><button class="btn" data-tab="rhythm">Rhythm</button><button class="btn" data-tab="test">Test Me</button><button class="btn" data-tab="sound">Sound</button></div>
  </div>
 </div>
-<div class="start" id="start"><div><h1 id="st"></h1><p id="ss"></p><button class="upd" id="upd" hidden>New version ready: Update</button></div><div><p class="q">Which part are you playing?</p><div class="pick" id="pick"></div></div><p>You can switch at any time. <span id="load">Loading the piano…</span></p><p class="cr">Piano: Splendid Grand, a Steinway recorded by AKAI (public domain), mapped by kinwie, toned for this page. Percussion: Versilian Community Sample Library and Karoryfer Samples (CC0).</p></div>
+<div class="start" id="start"><div class="hd"><div><h1 id="st"></h1><p id="ss"></p><button class="upd" id="upd" hidden>New version ready: Update</button></div><p class="q">Which part are you playing?</p></div><div class="pick" id="pick"></div><p class="ft"><b>You can switch at any time. <span id="load">Loading the piano…</span></b>Piano: Splendid Grand, a Steinway recorded by AKAI (public domain), mapped by kinwie, toned for this page. Percussion: Versilian Community Sample Library and Karoryfer Samples (CC0).</p></div>
 <div id="raw" style="position:absolute;left:0;top:0;width:2000px;height:100px;overflow:hidden;opacity:0;pointer-events:none">%%SVG%%</div>
 <script type="application/json" id="data">%%DATA%%</script>
 <script type="application/json" id="ear">%%EAR%%</script>
@@ -332,7 +333,7 @@ function setView(x,w){const M=G.m,X0=M[0].cx;if(w!==G.V?.w){G.w0=w;w=fill(w)}x=c
 /* Where the film lies: scale a, and the window's corner (ox, oy) in the score box. The film holds the whole piece in one row, or the rows of a long loop. */
 function lay(){const q=$('score'),W=q.clientWidth,h=q.clientHeight,R=G.stack?.rows.length||1,H=(G.bot-G.top)*R,a=Math.min(W/G.W,h/H),x=G.stack?0:G.m[0].cx,w=G.W-GUT-80,key=[a,W,h,x,w,H,G.top].join();
  if(G.layk!=key){const l=Math.round((W-G.W*a)/2),oy=Math.round((h-H*a)/2),ox=l+GUT*a,c=Math.floor(ox);G.layk=key;G.at={a,b:G.at?.b,x,ox,oy,fr:ox-c};G.v.setAttribute('viewBox',`0 ${G.top} ${G.W} ${H}`);G.v.style.cssText=`left:${l}px;top:${oy}px;width:${G.W*a}px;height:${H*a}px`; // whole pixels, so that the staff lines meet
- G.clip.style.cssText=`left:${c}px;top:${oy}px;width:${w*a+G.at.fr}px;height:${H*a}px`}
+ G.clip.style.cssText=`left:${c}px;top:${oy-12}px;width:${w*a+G.at.fr}px;height:${H*a+24}px`}
  // b is the scale the measures are drawn at. While the notes change size the film is only stretched (G.sizing); they are drawn afresh, sharp, at the end.
  if(!G.sizing||!G.at.b)G.at.b=a;const k=[G.at.b,x,G.top,G.bot,G.stack?.key,devicePixelRatio].join();if(G.base!=k){G.base=k;show();bar();if(G.lx)putLoop(...G.lx)}slide()}
 /* Which measures are drawn: at once those in view (and up to nine before, whose slurs may reach in), then, one in each frame, those a page ahead and behind, so that scrolling never has to wait for one. */
@@ -394,7 +395,7 @@ const bx=t=>t>=N*LEN-1e-6?G.m[N-1].r:edge(t); // any beat boundary, start or end
 function tAt(x){let lo=0,hi=N*LEN/BEAT;while(hi-lo>1){const m=(lo+hi)>>1;if(bx(m*BEAT)<=x)lo=m;else hi=m}const a=bx(lo*BEAT),b=bx(hi*BEAT);return(lo+clamp((x-a)/(b-a),0,1))*BEAT} // exact time at a position
 /* Focus: music outside the loop is softly out of focus. Panes of glass over the score, so nothing in it is redrawn. */
 const panes=[],edges=[0,1].map(()=>{const d=document.createElement('div');d.className='edge';return d});
-function focus(){lay();const q=G.film,v=G.V,X0=G.m[0].cx,{b:a,x:X}=G.at,R=G.stack?G.stack.rows:[{x:Math.max(X0,v.x-v.w),r:v.x+2*v.w,y:0}],css=(d,c)=>{if(d.css!==c)d.style.cssText=d.css=c};let n=0;G.pane=R[0].x>X0?[R[0].x,R[0].r]:[X0-1e4,R[0].r];
+function focus(){lay();const q=G.film,v=G.V,X0=G.m[0].cx,{b:a,x:X}=G.at,R=G.stack?G.stack.rows:[{x:Math.max(X0,v.x-(G.glide?v.w:300)),r:v.x+v.w+(G.glide?v.w:300),y:0}],css=(d,c)=>{if(d.css!==c)d.style.cssText=d.css=c};let n=0;G.pane=R[0].x>X0?[R[0].x,R[0].r]:[X0-1e4,R[0].r];
  const put=(o,x,x2,side)=>{if(x2-x<30)return;let d=panes[n];if(!d){d=panes[n]=document.createElement('div');q.append(d)}n++;const c='pane '+side;if(d.className!=c)d.className=c;css(d,`left:${(x-(G.stack?o.x:X))*a}px;width:${(x2-x)*a}px;top:${(o.y+G.mt-95)*a}px;height:${(G.ext[1]-G.ext[0]+95)*a}px;--blur:${clamp(a*58,1.6,3.2)}px`)};
  if(G.lx)for(const o of R){put(o,o.x,Math.min(G.lx[0],o.r),G.lx[0]<o.r?'before':'');{const x=Math.max(G.lx[1],o.x);put(o,x,o.r,x>o.x?'after':'')}}
  for(let i=n;i<panes.length;i++)panes[i].className='pane off';
@@ -496,13 +497,13 @@ function ui(){const R=document.documentElement.style,me=S.me;rail();hands();if(m
  $('fv').classList.toggle('mute',S.hear=='mine');$('fg').classList.toggle('mute',S.hear=='other');
  $('bpm').textContent=S.bpm;$('goal').style.left=`calc(14px + (100% - 28px)*${(GOAL-LO)/(HIGH-LO)})`;$('goal').firstChild.textContent='goal '+GOAL;
  $$('[data-loop]').forEach(b=>{b.classList.toggle('on',S.loop);b.textContent=S.loop?'Loop on':'Loop off';b.setAttribute('aria-pressed',S.loop)});
- $('metro').textContent=(rhythm()?.name||'Metronome')+(S.metro?' on':' off');$('metro').classList.toggle('on',S.metro);$('metro').setAttribute('aria-pressed',S.metro);
+ $('metro').innerHTML=(rhythm()?.name||'Metronome')+` <small>${S.metro?'on':'off'}</small>`;$('metro').classList.toggle('on',S.metro);$('metro').setAttribute('aria-pressed',S.metro);
  $$('[data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab==tab);b.setAttribute('aria-expanded',b.dataset.tab==tab)});$('p-test').hidden=tab!='test';$('p-sound').hidden=tab!='sound';$('p-rhythm').hidden=tab!='rhythm';drawRhythm();
  $('play').innerHTML=!ready?'Loading':T.on?'<svg width="18" height="22"><path d="M0 0h6v22H0zM12 0h6v22h-6z"/></svg>Pause':'<svg width="20" height="22"><path d="M1 0v22l19-11z"/></svg>Play';
  if(G.m&&!draft)drawLoop(S.a,S.b,S.loop);
  gains();drawCheck();info();save();$('app').classList.toggle('checking',!!T.check);
  const on=!!T.on,A=$('app').classList;if(A.contains('playing')!=on){A.toggle('playing',on);if(!calm.matches)$('score').animate([{opacity:.3},{opacity:1}],{duration:260,easing:'ease-out'});requestAnimationFrame(()=>{if(G.m&&!draft)paint(T.view||0,G.pb,G.pc)})}}
-P.forEach(p=>{const b=document.createElement('button');b.dataset.v=p.id;b.innerHTML='<b></b><span></span>';if(ART.includes(p.id))b.className='art';b.firstChild.textContent=full(p);const o=other(p.id);b.lastChild.textContent=`${p==P[0]?'Top':'Bottom'} two staves. The virtual player takes ${o.name}${o.player?` (${o.player})`:''}.`;b.onclick=()=>{S.me=p.id;audio();$('start').remove();G.n=0;ui();paint(T.pos,-1)};$('pick').append(b)});
+P.forEach(p=>{const b=document.createElement('button');b.dataset.v=p.id;b.innerHTML='<b></b><span></span>';if(ART.includes(p.id))b.className='art';b.firstChild.textContent=full(p);const o=other(p.id);b.lastChild.textContent=`${p==P[0]?'Right side of the bench, top':'Left side of the bench, bottom'} two staves. The virtual player takes ${o.name}${o.player?` (${o.player})`:''}.`;b.onclick=()=>{S.me=p.id;audio();const s=$('start');G.n=0;ui();paint(T.pos,-1);if(calm.matches)s.remove();else{b.classList.add('chosen');s.classList.add('gone');setTimeout(()=>s.remove(),400)}};$('pick').append(b)});
 addEventListener('resize',()=>{if(S.me)paint(T.view||0,G.pb,G.pc)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&T.on)stop0()});
 document.addEventListener('pointerdown',()=>{if(ac&&ac.state!='running')ac.resume()},true);
