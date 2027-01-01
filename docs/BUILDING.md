@@ -32,6 +32,7 @@ of it recordings. GitHub Pages itself has more room.
 | `player/rhythms.js`, `player/drums.json` | 12 world rhythms and their recorded percussion |
 | `player/listen.js`, `player/ear.json`, `player/check.js` | Test Me: the ear, its model, the run and the marks (`docs/LISTENING.md`) |
 | `player/sw.js` | keeps the page for offline use |
+| `player/app.webmanifest`, `player/icon-*.png` | name and icon on the Home Screen |
 | `scores/<piece>/score.txt` | the transcription, the source for everything musical (`docs/FORMAT.md`) |
 | `scores/<piece>/score.json`, `.musicxml`, `piano.json` | generated: notes, and the piano recordings the piece needs |
 | `scores/<piece>/start-P.jpg`, `start-S.jpg` | optional start-page pictures, one per part |
@@ -53,8 +54,8 @@ Verovio, adds sound) → `dist/index.html`.
 - Loop: `edge`/`between` give the position of a beat boundary, `bx` any boundary. The rail, its end dots, the dotted
   lines and the blur all use them, so change positions there and nowhere else. `putLoop` draws, `focus` places the blur
   and dotted lines, `drawLoop` animates, `adjusting` shows the dotted lines for a moment.
-- Dragging a loop: `dragger` and `dragScore`.
-- Two-finger scrolling (also trackpad and mouse wheel): `dragger` spots it, `scroll` in `dragScore` moves the page.
+- Touch and mouse: `dragger` decides what a touch is (swipe, hold, red dot, tap), `dragScore` does it: `scroll` moves the page, `pressing` draws the lines
+  of a hold, `held` and `spread` make the loop, `grip` finds a red dot under a finger. Times and distances: `WAIT`, `HOLD`, `SLIP`. `offerUndo` keeps a replaced loop for 7 s.
 - Hands: `setHand`. Play view: the `playing` class on `#app`.
 - The place slider in the menu bar is a plain range input, `#pos`, one step per measure.
 - `window.duet` exposes these to the tests.
@@ -80,7 +81,13 @@ Verovio, adds sound) → `dist/index.html`.
 - The rail is above Primo when you play Primo and below Secondo when you play Secondo.
 
 **Screen**
-- One finger loops, two fingers scroll. The page comes to rest on a **beat** (the user asked for beats, not measures) and, when stopped, Play
+- **One finger scrolls, press and hold loops** (the user found one finger for loops and two for scrolling unnatural). Under half a second of holding makes the
+  measure under the finger the loop; drawing on without lifting adds beats either way. Only the red dots move the ends of a loop, at once and with a generous
+  touch area, so a swipe never changes a loop. Two fingers still scroll. With a mouse, dragging loops and the wheel scrolls, as before.
+- While holding, two crimson lines run from the finger to the barlines: they show what will be looped, and a fingertip does not hide them as it would a ring.
+  iPads cannot vibrate, so this is the only signal. Holding elsewhere replaces the loop and offers Undo, in grey because red means the loop.
+- Home Screen: `player/app.webmanifest` and the icons (`node tools/art/icon.js` draws them): the red felt above the keys as the loop line with its dots.
+- The page comes to rest on a **beat** (the user asked for beats, not measures) and, when stopped, Play
   starts on that beat. While playing, scrolling is only a look: the page returns to the music when the fingers lift. Scrolling never changes the loop.
 - Movement must be truly smooth; the user found it jarring three times. The music is one long film (`G.film`) behind a window (`G.clip`), moved only
   by a CSS transform (`slide`). **Every measure is a small svg with a layer of its own** (`G.m[i].card`; `show`, `draw`, `ahead`), drawn a page ahead, one in
@@ -118,9 +125,7 @@ Verovio, adds sound) → `dist/index.html`.
 1. Panels (Rhythm, Sound) should slide over the score instead of shrinking it.
 2. Name the Hear buttons: Secondo / Both / Me for Primo, Primo / Both / Me for Secondo.
 3. Save tempo and loop separately for Primo and Secondo. It matters only if they share one iPad: ask.
-4. Undo for replaced loops.
-5. With Metronome selected, the Rhythm panel should show only click volume and accent.
-6. Add a Home Screen icon.
+4. With Metronome selected, the Rhythm panel should show only click volume and accent.
 
 Decided against: blue and berry part colours, a headline font, a map of the whole piece in place of the slider. Parked: progress and rewards, phone and Chromebook
 layouts, keyboard shortcuts.

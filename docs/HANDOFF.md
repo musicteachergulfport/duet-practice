@@ -6,6 +6,11 @@ Read `CLAUDE.md`, `docs/BUILDING.md` and, for listening, `docs/LISTENING.md` fir
 - **Live** (branch `main`): https://musicteachergulfport.github.io/duet-practice/ . Has the new look (the teacher asked for it to go live on
   1 January 2027, with the plain slider), Test Me for everyone, smooth scrolling, and the speed test at the address ending in `#fps`.
 
+- **Touch, live since 1 January 2027**: one finger scrolls, press and hold loops, red dots move the ends, Undo for a replaced loop; Home Screen icon.
+  Full run: 324 passed, 1 failed ("settings remembered", the known one). Also tried in Safari's engine with pretend fingers. **Not yet tried on the iPad**:
+  ask whether the hold (`HOLD`, 430 ms) feels too long or too short, and whether the icon and full screen work.
+- A native iPad app was discussed: only if Test Me's timing or smoothness falls short, or the App Store is wanted. Ask who manages the students' iPads.
+
 ## The new look
 - Ebony surround, ivory text, brass for whatever is switched on or chosen, crimson only for the loop, Play as the only solid ivory button.
 - Start page: two full-screen pictures. Secondo left and Primo right as on the bench; upright, Primo above Secondo.

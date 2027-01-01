@@ -3,6 +3,7 @@
 <title>%%TITLE%%</title>
 <meta name="claude:search" content="Practice player for a piano duet, %%TITLE%%. Choose Primo or Secondo and a virtual player takes the other part, with a moving cursor over simple notation. Has tempo, metronome, count-in, looping, and a test that listens to your playing.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-180.png"><link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#14100d"><meta name="apple-mobile-web-app-title" content="Duet"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <style>
 /* A piano: ebony case, ivory keys, brass pedals, and the crimson felt above the keys. Red always means the loop. Brass means switched on. Play is the only solid ivory button. */
@@ -38,6 +39,9 @@ h1{font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overfl
 .moving .pane,.adj .pane{background:#ffffffb8;-webkit-backdrop-filter:none;backdrop-filter:none;transition-duration:.1s}
 .edge{position:absolute;z-index:1;left:0;top:0;width:4px;overflow:hidden;pointer-events:none}.edge[hidden]{display:none}.edge::before{content:'';position:absolute;inset:-10px 0 0;background:radial-gradient(circle,var(--loop) 1.3px,#0000 1.8px) 0 0/4px 10px;animation:drift 1.4s linear infinite paused;will-change:transform}.edge{opacity:0;transition:opacity .35s}.adj .edge{opacity:1;transition-duration:.1s}.adj .edge::before{animation-play-state:running}.edge.up::before{animation-direction:reverse}@keyframes drift{to{transform:translateY(10px)}}@media(prefers-reduced-motion:reduce){.edge::before{animation:none}}
 .before{-webkit-mask-image:linear-gradient(270deg,#0000,#000 10px);mask-image:linear-gradient(270deg,#0000,#000 10px)}.after{-webkit-mask-image:linear-gradient(90deg,#0000,#000 10px);mask-image:linear-gradient(90deg,#0000,#000 10px)}
+/* press and hold: two lines leave the finger for the barlines of its measure; when they arrive, that measure is the loop */
+.press{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}.press i{position:absolute;left:-1.5px;top:0;width:3px;border-radius:2px;background:var(--loop);will-change:transform,opacity}
+.info .undo{position:relative;z-index:3;min-height:24px;height:24px;line-height:24px;margin-left:10px;padding:0 12px;border-radius:7px;background:#e7e4de;color:var(--ink);font-size:14px;font-weight:600;vertical-align:top}.info .undo::before{content:'';position:absolute;inset:-10px -12px -12px}.info.un{overflow:visible}
 .score text{font-family:-apple-system,"SF Pro Text",Inter,Arial,sans-serif}
 .strip .dir text,.strip .dir tspan{font-family:Georgia,"Times New Roman",serif}
 .strip path,.strip ellipse,.strip polygon,.strip rect{stroke:currentColor}
@@ -411,6 +415,11 @@ function drawLoop(a,b,show,raw){const key=[a,b,show].join();if(key!=G.lk){G.lk=k
  cancelAnimationFrame(G.la);if(raw){adjusting();putLoop(...raw);return}const to=[bx(a),bx(b)],fr=G.lx;if(!show){G.lx=null;if(G.V)focus();return}if(!fr||calm.matches){putLoop(...to);return}if(fr[0]==to[0]&&fr[1]==to[1])return;
  const t0=performance.now(),f=now=>{const k=clamp((now-t0)/160,0,1),q=ease(k);putLoop(fr[0]+(to[0]-fr[0])*q,fr[1]+(to[1]-fr[1])*q);if(k<1)G.la=requestAnimationFrame(f)};G.la=requestAnimationFrame(f)}
 let draft=null;
+/* from press and hold: the measure under the finger, and every beat the finger is drawn over beyond it */
+function spread(g,x){const[a0,b0]=g.held;x=clamp(x,G.m[0].cx,G.m[N-1].r);const t=clamp(Math.round(tAt(x)/BEAT)*BEAT,0,N*LEN),a=Math.min(a0,t),b=Math.max(b0,t);g.fix=x>bx(a0)?a0:b0;
+ if(!draft||draft.a!=a||draft.b!=b){draft={a,b};const h=document.createElement('b');h.textContent='Loop '+label(a,b);$('info').replaceChildren(h)}drawLoop(a,b,true,[Math.min(x,bx(a0)),Math.max(x,bx(b0))])}
+/* a loop that was replaced can be brought back for a few seconds */
+let undo=null,undoT;function offerUndo(q){clearTimeout(undoT);undo=q;if(q)undoT=setTimeout(()=>{undo=null;info()},7000)}
 /* one end stays put (fix), the other follows the pointer (x). Only a new loop can be drawn in both directions. */
 function stretch(g,x,unit){const E=N*LEN,fix=g.fix;x=clamp(x,G.m[0].cx,G.m[N-1].r);
  const min=Math.min(unit,Math.abs(g.was-fix));if(g.grab)x=g.grab=='a'?Math.min(x,bx(fix-min)):Math.max(x,bx(fix+min)); // adjusting: the other end is untouchable
@@ -418,23 +427,39 @@ function stretch(g,x,unit){const E=N*LEN,fix=g.fix;x=clamp(x,G.m[0].cx,G.m[N-1].
  if(Math.abs(m-fix)<1e-6)m=x>=bx(fix)?fix+unit:fix-unit;m=clamp(m,0,E);if(m==fix)m=fix?fix-unit:fix+unit;
  const a=Math.min(m,fix),b=Math.max(m,fix),f=bx(fix);if(!draft||draft.a!=a||draft.b!=b){draft={a,b};const h=document.createElement('b');h.textContent='Loop '+label(a,b);$('info').replaceChildren(h)}drawLoop(a,b,true,[Math.min(x,f),Math.max(x,f)])}
 function endDrag(ok){const d=ok&&draft;draft=null;G.hold=false;if(G.sizing){G.sizing=false;lay()}if(!d){ui();fit();return}S.a=d.a;S.b=d.b;S.loop=S.made=true;T.rep=1;ui();
- if(T.on===true){if(T.pos<lo()||T.pos>=hi())jump(lo())}else{seek(S.a);G.hold=true;paint(S.a,-1);G.hold=false}fit()} // the page stays where it is
+ if(T.on===true){if(T.pos<lo()||T.pos>=hi())jump(lo())}else{seek(S.a);G.hold=true;paint(S.a,-1);G.hold=false}if(plan()?.r>1)G.free=false;fit()} // the page stays where it is
+/* Fingers (and the Pencil): a swipe scrolls, press and hold starts a loop, a red dot moves that end of the loop at once. Two fingers scroll too.
+   Mouse: dragging loops, the wheel or trackpad scrolls. */
+const WAIT=110,HOLD=430,SLIP=9; // ms until the lines start, ms until the loop is made, px a resting finger may wander
 function dragger(el,o){let g=null,raf=0;
  const loop=()=>{if(!g||!g.on)return;o.frame(g);raf=requestAnimationFrame(loop)};
- // a second finger turns the touch into scrolling, unless a loop is already well on its way
+ const start=()=>{g.on=true;G.hold=true;cancelAnimationFrame(G.va);G.to=null;g.last=performance.now();loop()};
+ // scrolling, with one finger or two. s: how far it has gone; fingers may come and go without a jump
  const pts=new Map,mid=()=>{let s=0;pts.forEach(x=>s+=x);return s/pts.size};let two=null;
- el.addEventListener('pointerdown',e=>{if(e.pointerType!='touch')return;if(e.isPrimary){pts.clear();if(two){two=null;o.scroll.end(0)}}if(pts.size==2)return;pts.set(e.pointerId,e.clientX);if(pts.size<2)return;
-  if(g){if(g.on&&(performance.now()-g.t0>350||Math.abs(g.e.clientX-g.x0)>50))return;const q=g;g=null;cancelAnimationFrame(raf);if(q.on){el.style.cursor='';endDrag(false)}}
-  e.preventDefault();e.stopImmediatePropagation();pts.forEach((_,id)=>{try{el.setPointerCapture(id)}catch(_){}});const x=mid();two={x,q:[[e.timeStamp,x]],on:o.scroll.grab()}});
- el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,e.clientX);if(!two)return;const x=mid(),d=x-two.x;if(!two.on){if(Math.abs(d)<6)return;two.on=true;two.x=x;two.q=[[e.timeStamp,x]];o.scroll.move(Math.sign(d)*.01);return}
-  two.q.push([e.timeStamp,x]);while(two.q.length>2&&e.timeStamp-two.q[0][0]>90)two.q.shift();two.x=x;o.scroll.move(d)});
- const lift=e=>{if(!pts.delete(e.pointerId)||!two)return;const q=two;two=null;if(q.on){const a=q.q[0],b=q.q.at(-1);o.scroll.end(e.timeStamp-b[0]>90||b[0]-a[0]<8?0:(b[1]-a[1])/(b[0]-a[0])*1000)}};
+ const roll=(ts,on)=>{two={x:mid(),s:0,q:[[ts,0]],on}};
+ const letGo=()=>{const q=g;g=null;cancelAnimationFrame(raf);clearTimeout(q.wait);o.unpress();if(q.on){el.style.cursor='';endDrag(false)}return q};
+ el.addEventListener('pointerdown',e=>{if(e.pointerType=='mouse')return;if(e.isPrimary){pts.clear();if(two){two=null;o.scroll.end(0)}if(g)letGo()}if(pts.size==2)return;pts.set(e.pointerId,e.clientX);if(pts.size<2)return;
+  // a second finger turns the touch into scrolling, unless a loop is already well on its way
+  if(two){two.x=mid();e.stopImmediatePropagation();return}
+  let q;if(g){if(g.on&&(g.held||performance.now()-g.t0>350||Math.abs(g.e.clientX-g.x0)>50))return;q=letGo()}
+  e.preventDefault();e.stopImmediatePropagation();pts.forEach((_,id)=>{try{el.setPointerCapture(id)}catch(_){}});roll(e.timeStamp,q?.caught||o.scroll.grab())});
+ el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,e.clientX);if(!two)return;const x=mid(),d=x-two.x;if(!two.on){if(Math.abs(d)<6)return;two.on=true;two.x=x;two.q=[[e.timeStamp,0]];o.scroll.move(Math.sign(d)*.01);return}
+  two.s+=d;two.q.push([e.timeStamp,two.s]);while(two.q.length>2&&e.timeStamp-two.q[0][0]>90)two.q.shift();two.x=x;o.scroll.move(d)});
+ const lift=e=>{if(!pts.delete(e.pointerId)||!two)return;if(pts.size){two.x=mid();return}const q=two;two=null;if(q.on){const a=q.q[0],b=q.q.at(-1);o.scroll.end(e.timeStamp-b[0]>90||b[0]-a[0]<8?0:(b[1]-a[1])/(b[0]-a[0])*1000)}};
  el.addEventListener('pointerup',lift);el.addEventListener('pointercancel',lift);
+ // Safari: no magnifier or text selection while a finger rests on the music
+ el.addEventListener('touchstart',e=>{if(!e.target.closest('button,input'))e.preventDefault()},{passive:false});el.addEventListener('contextmenu',e=>e.preventDefault());
  // two fingers on a trackpad, or a mouse wheel
  let wt;el.addEventListener('wheel',e=>{e.preventDefault();if(g||two||e.ctrlKey)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(!d)return;o.scroll.move(-d*(e.deltaMode?30:1));clearTimeout(wt);wt=setTimeout(()=>{if(!g&&!two)o.scroll.end(0)},160)},{passive:false});
- el.addEventListener('pointerdown',e=>{if(two||g||e.button||e.target.closest('.count,button,input'))return;e.preventDefault();if(o.press?.(e))return;clearTimeout(wt);o.scroll.end(0);g={e,x0:e.clientX,t0:performance.now(),id:e.pointerId,mouse:e.pointerType=='mouse'};o.down(g);try{el.setPointerCapture(e.pointerId)}catch(_){}});
- el.addEventListener('pointermove',e=>{if(!g){if(e.pointerType=='mouse')el.style.cursor=o.label?.(e)?'pointer':S.loop&&!e.target.closest('.count')&&o.hit(e,true)?'ew-resize':o.hand?.(e)?'pointer':'';return}if(e.pointerId!=g.id)return;g.e=e;if(!g.on&&Math.abs(e.clientX-g.x0)>=(g.mouse?4:8)){g.on=true;G.hold=true;cancelAnimationFrame(G.va);G.to=null;o.begin?.(g);el.style.cursor=g.grab?'ew-resize':'';g.last=performance.now();loop()}});
- const end=e=>{if(!g||e.pointerId!=g.id)return;const q=g;g=null;cancelAnimationFrame(raf);if(q.on){if(e.type=='pointerup'){q.e=e;q.end=true;o.frame(q)}endDrag(e.type=='pointerup');o.done?.(q)}else if(e.type=='pointerup'&&!(S.loop&&o.hit(q.e,q.mouse)))o.tap(q)};
+ el.addEventListener('pointerdown',e=>{if(two||g||e.button||e.target.closest('button,input'))return;const mouse=e.pointerType=='mouse',k=mouse?null:o.grip(e);if(!k&&e.target.closest('.count'))return;e.preventDefault();if(o.press?.(e))return;clearTimeout(wt);o.scroll.end(0);g={e,x0:e.clientX,y0:e.clientY,t0:performance.now(),id:e.pointerId,mouse};try{el.setPointerCapture(e.pointerId)}catch(_){}
+  if(mouse||k){o.down(g,k);return}
+  g.caught=o.scroll.grab();g.wait=setTimeout(()=>{o.pressing(g,HOLD-WAIT);g.wait=setTimeout(()=>{o.scroll.stay();o.held(g);start()},HOLD-WAIT)},WAIT)});
+ el.addEventListener('pointermove',e=>{if(!g){if(e.pointerType=='mouse')el.style.cursor=o.label?.(e)?'pointer':S.loop&&!e.target.closest('.count')&&o.hit(e,true)?'ew-resize':o.hand?.(e)?'pointer':'';return}if(e.pointerId!=g.id)return;g.e=e;if(g.on)return;const dx=e.clientX-g.x0;
+  if(g.wait){if(!g.slid&&Math.hypot(dx,e.clientY-g.y0)>=SLIP){g.slid=true;clearTimeout(g.wait);o.unpress()}if(g.slid&&Math.abs(dx)>=SLIP){g=null;roll(e.timeStamp,true);o.scroll.move(Math.sign(dx)*.01)}return}
+  if(Math.abs(dx)>=(g.mouse?4:6)){el.style.cursor=g.grab?'ew-resize':'';start()}});
+ const end=e=>{if(!g||e.pointerId!=g.id)return;const q=g,up=e.type=='pointerup';g=null;cancelAnimationFrame(raf);clearTimeout(q.wait);o.unpress();
+  if(q.on){if(up){q.e=e;q.end=true;o.frame(q)}const was=up&&q.held&&S.loop&&[S.a,S.b];if(was&&draft&&(was[0]!=draft.a||was[1]!=draft.b))offerUndo(was);endDrag(up)}
+  else if(q.caught)o.scroll.end(0);else if(up&&!q.slid&&!(S.loop&&(q.mouse?o.hit(q.e,true):q.grab)))o.tap(q)};
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
 const pick=(x,a,b)=>x<=a?'a':x>=b?'b':x-a<=b-x?'a':'b';
 const hold1=(g,k,off,near)=>{g.grab=k;g.fix=k=='a'?S.b:S.a;g.was=k=='a'?S.a:S.b;g.off=off;g.ease=!near&&(k=='a'?off>0:off<0)};
@@ -445,6 +470,15 @@ function reach(p,d,f){const{x,w}=G.V,M=G.m,most=(M[N-1].r-M[0].cx)/N*capN(),room
 function fit(){const q=plan();if(G.stack||(q&&q.r>1)){G.zoomed=false;paint(T.view||0,G.pb,G.pc);if(G.stack)return}const n=viewN(),la=mOf(S.a),k=loopK();if(G.zoomed||G.n!=n||(k<=n&&(!seen(la)||!seen(la+k-1)))){G.zoomed=false;windowAt(home(),n,280)}}
 function dragScore(v){const ctm=()=>G.win.getScreenCTM(),rowOf=e=>{const m=ctm(),R=G.stack.rows;return R[clamp(Math.floor(((e.clientY-m.f)/m.d-G.top)/(G.bot-G.top)),0,R.length-1)]},X=e=>{const m=ctm(),x=(e.clientX-m.e)/m.a;if(!G.stack)return x;const o=rowOf(e);return clamp(o.x+x,o.x,o.r)};
  const hit=(e,mouse)=>{const m=ctm(),o=G.stack&&rowOf(e),y=(e.clientY-m.f)/m.d-(o?o.y:0),tol=y>G.bot-520||y<G.staff[0][0]-120?30:mouse?11:18,s=(t,end)=>{const x=bx(t),q=spot(x,end);return x<G.V.x-20||x>G.V.x+G.V.w+20||!q||(o&&q.y!=o.y)?1e9:Math.abs(m.e+q.x*m.a-e.clientX)},da=s(S.a),db=s(S.b,1);return Math.min(da,db)>tol?null:da<=db?'a':'b'};
+ /* a finger on a red dot: a generous square around it. Between two dots close together the nearer one counts */
+ const grip=e=>{if(!S.loop)return null;const m=ctm(),o=G.stack&&rowOf(e),s=(t,end)=>{const x=bx(t),q=spot(x,end);return x<G.V.x-20||x>G.V.x+G.V.w+20||!q||(o&&q.y!=o.y)||Math.abs(m.f+(G.ry+q.y)*m.d-e.clientY)>34?1e9:Math.abs(m.e+q.x*m.a-e.clientX)},a=s(S.a),b=s(S.b,1);return Math.min(a,b)>34?null:a<=b?'a':'b'};
+ /* the lines that run from the finger to the barlines while it is held */
+ let pr=null;const pressing=(g,ms)=>{const m=ctm(),o=G.stack?rowOf(g.e):{x:0,y:0},B=$('score').getBoundingClientRect(),q=G.m[mOf(Math.min(tAt(X(g.e)),N*LEN-1e-3))-1],L=m.e+(G.stack?0:G.V.x)*m.a-B.left,c=g.x0-B.left,y=m.f+(o.y+G.top)*m.d-B.top,h=(G.bot-G.top)*m.d,d=document.createElement('div');d.className='press';
+   const to=[q.cx,q.r].map(x=>clamp(m.e+(x-o.x)*m.a-B.left,L,B.width+4));to.forEach(x=>{const i=document.createElement('i');i.style.height=h+'px';i.style.transform=`translate(${x}px,${y}px)`;d.append(i);
+    i.animate(calm.matches?[{opacity:0},{opacity:1}]:[{transform:`translate(${c}px,${y+h*.3}px) scaleY(.4)`,opacity:0},{opacity:1,offset:.2},{transform:`translate(${x}px,${y}px)`,opacity:1}],{duration:ms,easing:'cubic-bezier(.45,.05,.35,1)',fill:'both'})});
+   unpress();$('score').append(d);pr=d},
+  unpress=()=>{const d=pr;if(!d)return;pr=null;if(d.made)return;for(const a of d.getAnimations({subtree:true})){a.updatePlaybackRate(-2.5);if(a.playState=='finished')a.play()}d.animate([{opacity:1},{opacity:0}],{duration:130,fill:'forwards'}).onfinish=()=>d.remove()},
+  held=g=>{const n=mOf(Math.min(tAt(X(g.e)),N*LEN-1e-3)),d=pr;g.held=[(n-1)*LEN,n*LEN];g.fix=g.held[0];if(d){d.made=true;pr=null;for(const i of d.children)i.animate([{boxShadow:'0 0 0 0 #b5122e99'},{boxShadow:'0 0 0 9px #b5122e00'}],{duration:280,easing:'ease-out'});d.animate([{opacity:1},{opacity:1,offset:.35},{opacity:0}],{duration:420,fill:'forwards'}).onfinish=()=>d.remove()}};
  const hand=e=>{const m=ctm(),x=(e.clientX-m.e)/m.a-(G.stack?0:G.V.x),y=(e.clientY-m.f)/m.d-(G.stack?rowOf(e).y:0),s=G.staff;if(x>-60||x<-GUT||y<s[0][0]-500||y>s.at(-1)[1]+500)return null;let b=0;s.forEach((q,i)=>{if(Math.abs((q[0]+q[1])/2-y)<Math.abs((s[b][0]+s[b][1])/2-y))b=i});return SK[b]},label=e=>{const m=ctm();return(e.clientX-m.e)/m.a-(G.stack?0:G.V.x)<-900&&hand(e)};
  /* Scrolling: the music follows the fingers and comes to rest on a beat. Stopped, the place moves along, so Play starts there. While playing it is only a look: the page returns to the music. */
  let sc=null;const last=()=>Math.max(G.m[0].cx,G.m[N-1].r+20-G.V.w),beat=x=>{const t=Math.floor(tAt(clamp(x,G.m[0].cx,last()))/BEAT+1e-6)*BEAT,u=Math.min(t+BEAT,N*LEN-BEAT);return Math.abs(bx(u)-x)<Math.abs(bx(t)-x)?u:t},
@@ -454,15 +488,16 @@ function dragScore(v){const ctm=()=>G.win.getScreenCTM(),rowOf=e=>{const m=ctm()
    G.glide=true;if(!T.on)G.cur.classList.add('away');sc={d:0,t:-1}},
   step=()=>{if(!sc)return;sc.f=0;const d=sc.d;sc.d=0;if(d){G.glide=true;setView(G.V.x-d/G.at.a,G.V.w)}place(beat(G.V.x))},
   scroll={grab(){if(!G.glide||T.on||sc)return false;begin(0);return true},move(d){if(!sc)begin(d);sc.d+=d;sc.f||=requestAnimationFrame(step)},
+   stay(){if(!sc)return;cancelAnimationFrame(sc.f);sc=null;G.glide=false;setView(G.V.x,G.V.w);G.cur.classList.remove('away')}, // stopped under a resting finger, which now makes a loop
    end(v){if(!sc)return;cancelAnimationFrame(sc.f);step();const x=G.V.x,a=G.at.a,u=Math.abs(v)>40?-v/a:0;
     if(!T.on){let t=beat(x+u*.33),to=Math.min(bx(t),last());if(u&&(to-x)*u<=0){t=clamp(t+Math.sign(u)*BEAT,0,N*LEN-BEAT);to=Math.min(bx(t),last())} // never back against a moving finger
      if(to==last()&&bx(t)<to)t=beat(to);place(t);comeToRest(to,u);sc=null;G.hold=false;paint(T.view||0,G.pb,G.pc)}
     else{sc=null;G.hold=G.free=false;if(!(plan()?.r>1)){const m=mOf(T.view||0),n=viewN();G.last=m;if(S.loop&&loopK()<=n&&m>=mOf(S.a)&&m<=mOf(lastBeat(S.b)))windowAt(home(),n,650);else{const q=G.m[clamp(m,1,N)-1];if(q.r-q.cx<G.V.w)comeToRest(Math.min(q.cx,last()),u);else windowAt(m,n,650)}}paint(T.view||0,G.pb,G.pc)}}};
- dragger($('stage'),{hit,hand,scroll,down(g){g.t=tAt(X(g.e));const x=X(g.e),a=bx(S.a),b=bx(S.b);if(S.loop&&b>=G.V.x-20&&a<=G.V.x+G.V.w+20){const k=pick(x,a,b);hold1(g,k,(k=='a'?a:b)-x,hit(g.e,g.mouse))}else{g.fix=clamp(Math.round(g.t/BEAT)*BEAT,0,N*LEN);g.off=0}},
+ dragger($('stage'),{hit,hand,grip,scroll,pressing,unpress,held,down(g,end){const x=X(g.e),a=bx(S.a),b=bx(S.b);g.t=tAt(x);if(end){hold1(g,end,(end=='a'?a:b)-x,true);return}if(S.loop&&b>=G.V.x-20&&a<=G.V.x+G.V.w+20){const k=pick(x,a,b);hold1(g,k,(k=='a'?a:b)-x,hit(g.e,g.mouse))}else{g.fix=clamp(Math.round(g.t/BEAT)*BEAT,0,N*LEN);g.off=0}},
   frame(g){const now=performance.now(),dt=Math.min(.05,(now-g.last)/1000);g.last=now;const m=ctm(),L=m.e+G.V.x*m.a,R=m.e+(G.V.x+G.V.w)*m.a,c=g.e.clientX,z=34,go=c-g.x0,pull=(d,room,past)=>{const th=clamp(room*.3,4,14);return d>th?clamp(Math.min(past,d-th)/clamp(room-th-3,8,60),0,1):0},p=G.stack?0:c>R-z?pull(go,innerWidth-g.x0,c-R+z):c<L+z&&G.V.x>G.m[0].cx+1?-pull(-go,g.x0,L+z-c):0; // pull outwards at an edge and the music glides on, gently at first
-   if(p&&!g.end)reach(p,Math.abs(p)*10000*dt,bx(g.fix));settle(g);stretch(g,X(g.e)+(g.end&&g.ease?0:g.off),BEAT)},
+   if(p&&!g.end)reach(p,Math.abs(p)*10000*dt,bx(g.fix));if(g.held){if(p||g.far||Math.abs(go)>=SLIP){g.far=true;spread(g,X(g.e))}else spread(g,(bx(g.held[0])+bx(g.held[1]))/2);return}settle(g);stretch(g,X(g.e)+(g.end&&g.ease?0:g.off),BEAT)},
   label,press(e){const k=label(e);if(k)setHand(k);return !!k},
-  tap(g){const k=hand(g.e);if(k){setHand(k);return}const s=(mOf(Math.min(g.t,N*LEN-1e-3))-1)*LEN;jump(S.loop&&g.t>=S.a&&g.t<S.b?Math.max(S.a,s):s)}})}
+  tap(g){g.t=tAt(X(g.e));const k=hand(g.e);if(k){setHand(k);return}const s=(mOf(Math.min(g.t,N*LEN-1e-3))-1)*LEN;jump(S.loop&&g.t>=S.a&&g.t<S.b?Math.max(S.a,s):s)}})}
 /* ---------- interface ---------- */
 const who=D.composer.replace(/\s*\(.*/,'').split(' ').pop();$('ttl').innerHTML='<b></b> <span></span>';$('ttl').firstChild.textContent=who;$('ttl').lastChild.textContent=D.title;$('st').textContent=who+', '+D.title;$('ss').textContent=D.composer+', '+N+' measures';
 $('pos').max=N;$('pos').oninput=e=>jump((e.target.value-1)*LEN);
@@ -475,7 +510,7 @@ $$('[data-r]').forEach(r=>r.oninput=()=>{S[r.dataset.r]=+r.value;ui()});
 $$('[data-bpm]').forEach(b=>hold(b,()=>{S.bpm=clamp(S.bpm+ +b.dataset.bpm,LO,HIGH);ui()}));
 // the loop last chosen if the music is there, otherwise two measures from here
 function here(){const at=T.view??T.pos;if(S.made&&at>=S.a-1e-6&&at<S.b-1e-6)return[S.a,S.b];const m=Math.min(mOf(Math.min(at,N*LEN-1e-3)),N-1);return[(m-1)*LEN,(m+1)*LEN]}
-$$('[data-loop]').forEach(b=>b.onclick=()=>{S.loop=!S.loop;if(S.loop){[S.a,S.b]=here();S.made=true}T.rep=1;ui();if(!T.on&&S.loop){seek(S.a);T.view=S.a;paint(S.a,-1);fit();if(!G.stack)windowAt(home(),viewN())}else if(S.loop&&(T.view<lo()||T.view>=hi()))jump(lo());else paint(T.view||0,G.pb,G.pc)});
+$$('[data-loop]').forEach(b=>b.onclick=()=>{offerUndo(null);S.loop=!S.loop;if(S.loop){[S.a,S.b]=here();S.made=true}T.rep=1;ui();if(!T.on&&S.loop){seek(S.a);T.view=S.a;paint(S.a,-1);fit();if(!G.stack)windowAt(home(),viewN())}else if(S.loop&&(T.view<lo()||T.view>=hi()))jump(lo());else paint(T.view||0,G.pb,G.pc)});
 let tab=null;$$('[data-tab]').forEach(b=>b.onclick=()=>{tab=tab==b.dataset.tab?null:b.dataset.tab;ui()});
 $('play').onclick=()=>T.on?stop0():play();function stop0(){const v=T.view;stop();seek(v)}
 $('metro').onclick=()=>{S.metro=!S.metro;ui()};$('rew').onclick=()=>jump(lo());$('prev').onclick=()=>jump((clamp(G.pm-1,1,N)-1)*LEN);$('next').onclick=()=>jump((clamp(G.pm+1,1,N)-1)*LEN);
@@ -488,7 +523,7 @@ let newer=false;$('upd').onclick=()=>location.reload();
 if('serviceWorker'in navigator&&location.protocol!='file:'){const w=navigator.serviceWorker;let last=Date.now();w.addEventListener('message',e=>{if(e.data!='new version')return;newer=true;const u=$('upd');if(u)u.hidden=false;info()});w.startMessages?.();
  // an app on the Home Screen often just wakes up without opening the page again, so look then too
  document.addEventListener('visibilitychange',()=>{if(document.hidden||Date.now()-last<6e4)return;last=Date.now();w.ready.then(r=>r.active?.postMessage('check'))})}
-function info(){const e=$('info');if(draft)return;if(T.check){e.classList.remove('hint');e.replaceChildren('Listening. Play '+P.find(p=>p.id==S.me).name+' alone');return}e.classList.remove('hint');e.replaceChildren();if(tip){const b=document.createElement('b');b.textContent=tip[0];e.append(b);if(tip[1])e.append('. '+tip[1]);return}e.classList.toggle('hint',!S.loop);if(newer&&!T.on){const b=document.createElement('button');b.className='upd';b.textContent='New version ready: Update';b.onclick=()=>location.reload();e.append(b);return}if(!S.loop){e.append('Drag to loop, two fingers to scroll. Tap RH or LH to mute a hand');return}const b=document.createElement('b');b.textContent='Loop '+label(S.a,S.b);const r=T.on?(T.rs||1):0;e.append(b);
+function info(){const e=$('info');if(draft)return;e.classList.remove('un');if(T.check){e.classList.remove('hint');e.replaceChildren('Listening. Play '+P.find(p=>p.id==S.me).name+' alone');return}e.classList.remove('hint');e.replaceChildren();if(tip){const b=document.createElement('b');b.textContent=tip[0];e.append(b);if(tip[1])e.append('. '+tip[1]);return}e.classList.toggle('hint',!S.loop);if(newer&&!T.on){const b=document.createElement('button');b.className='upd';b.textContent='New version ready: Update';b.onclick=()=>location.reload();e.append(b);return}if(!S.loop){e.append((matchMedia('(any-pointer:coarse)').matches?'Swipe to move, hold to loop.':'Drag to loop, scroll to move.')+' Tap RH or LH to mute a hand');return}const b=document.createElement('b');b.textContent='Loop '+label(S.a,S.b);const r=T.on?(T.rs||1):0;e.append(b);e.classList.toggle('un',!!undo);if(undo){const u=document.createElement('button');u.className='undo';u.textContent='Undo';u.setAttribute('aria-label','Undo: back to loop '+label(...undo));u.onclick=()=>{const q=undo;offerUndo(null);setLoop(...q,true)};e.append(u)}
  if(r)e.append(`, repeat ${r}`)}
 function ui(){const R=document.documentElement.style,me=S.me;rail();hands();if(me){R.setProperty('--me',`var(--${me})`);R.setProperty('--met',`var(--${me}t)`);P.forEach(p=>$$('.pt-'+p.id).forEach(e=>e.classList.toggle('g',p.id!=me)));$('vname').textContent=`${other(me).player||other(me).name} (virtual)`}
  $$('[data-set]').forEach(d=>[...d.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==String(S[d.dataset.set]))));
