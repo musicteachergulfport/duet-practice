@@ -9,6 +9,9 @@ Read `CLAUDE.md`, `docs/BUILDING.md` and, for listening, `docs/LISTENING.md` fir
 - **Touch, live since 1 January 2027**: one finger scrolls, press and hold loops, red dots move the ends, Undo for a replaced loop; Home Screen icon.
   Full run: 324 passed, 1 failed ("settings remembered", the known one). Also tried in Safari's engine with pretend fingers. **Not yet tried on the iPad**:
   ask whether the hold (`HOLD`, 430 ms) feels too long or too short, and whether the icon and full screen work.
+- **Also live**: big beat numbers in every count-in; a score card after Test Me (`docs/LISTENING.md`). Ask whether the colour limits (70, 90) suit the students
+  and whether a good pianist really gets gold: a single key the app imagines would spoil it.
+- Tests were audited: repeats and dead checks removed, 280 checks in about 3.5 minutes, "settings remembered" no longer fails by mistake.
 - A native iPad app was discussed: only if Test Me's timing or smoothness falls short, or the App Store is wanted. Ask who manages the students' iPads.
 
 ## The new look

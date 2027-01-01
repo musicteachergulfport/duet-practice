@@ -11,7 +11,7 @@ if [ $# -gt 0 ]; then many 4 "$@"; else
  git diff --quiet origin/main -- ../player/listen.js ../player/ear.json ../scores listen.js && { EAR=; echo "listen: skipped, nothing about listening has changed"; }
  # longest first, so that nothing long is left over at the end
  many 4 $EAR hold "handles 1180" "handles 820" repeat-count dragging long-loops count-in rhythms play-view update hands ending default-loop tempo-loops \
-  loop-edges scheduler controls one-hand start-page metronome offline notes home-screen
+  loop-edges score-card scheduler controls one-hand start-page metronome offline notes home-screen
  many 1 listen-ui scrolling # alone: they time sound and movement, and fail when the computer is busy
 fi
 echo "$(cat out/*.log | grep -c '^PASS') passed in $((SECONDS-T)) s"; if grep -HE '^FAIL|ERR|Error|PAGE ERROR' out/*.log; then exit 1; fi; echo "all good"

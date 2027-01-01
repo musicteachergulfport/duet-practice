@@ -32,7 +32,7 @@ h1{font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overfl
 .score{position:relative;flex:1;min-height:0}.score>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* the music is one long film behind a window. Every measure is a picture (layer) of its own, drawn before it comes into view; scrolling only slides the film */
 .clip{position:absolute;overflow:hidden}.film{position:absolute;left:0;top:12px;will-change:transform;transform-origin:0 0}.film{pointer-events:none}.card,.grip{position:absolute;left:0;top:0;overflow:visible;will-change:transform}.card .num{font-size:var(--num);font-weight:700}.rail{position:absolute;left:0;top:0;background:var(--loop);will-change:transform}.now{position:absolute;left:0;top:0;background:#121214;opacity:.13;will-change:transform;transition:opacity .25s}.now.away{opacity:0;transition-duration:.12s}
-/* the count before a repeat: large enough to read from the piano, see-through so the music stays readable */
+/* the count-in: large enough to read from the piano, see-through so the music stays readable */
 .big1{position:absolute;inset:0;z-index:2;display:grid;place-items:center;pointer-events:none;color:var(--loop);opacity:.34;font-size:min(56vh,60vw);font-weight:750;line-height:1}
 .pane{position:absolute;pointer-events:none;background:#fff8;-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));transition:background .25s}.pane.off{display:none}
 /* Safari works the blur out again for every frame that moves, which halves the frame rate: while the page slides or a loop is dragged, a plain veil instead */
@@ -72,6 +72,17 @@ input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#4a4
 .f .seg{margin-left:auto}
 .rw{grid-column:span 2}.rgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.rgrid button{background:none;text-align:left;padding:4px 8px;line-height:1.2;min-height:50px;font-weight:600;font-size:15px;white-space:normal}.rgrid small{display:block;font-weight:400;font-size:11.5px;color:var(--dim)}.rgrid .on{background:var(--glow);color:var(--brass)}.rgrid .on small{color:var(--brass)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;min-height:50px;align-content:flex-start}.chips .btn{padding:0 12px;font-size:15px}.chips .off{color:var(--dim);text-decoration:line-through}.sm button{padding:0 9px;font-size:15px}
+/* the score card after Test Me. Gold, as a solid plate, is for 100% and for nothing else */
+.over{position:fixed;inset:0;z-index:4;display:grid;place-items:center;padding:16px;background:#14100da6}
+.score-card{width:min(600px,100%);background:var(--box);border-radius:14px;padding:24px;box-shadow:0 18px 60px #000a}
+.score-card h2{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.015em}.score-card h2+p{color:var(--dim);margin-top:4px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 16px}
+.res>div{--c:#4a4037;--t:#fff;background:var(--c);color:var(--t);border-radius:8px;padding:16px 18px 15px;position:relative;overflow:hidden}
+.res h3{font-size:17px;font-weight:600}.res b{display:block;font-size:76px;line-height:1;font-weight:750;letter-spacing:-.045em;margin:10px 0 8px}.res b small{font-size:.5em;font-weight:650;letter-spacing:0;margin-left:2px}.res strong{display:block;font-size:19px;font-weight:650}.res span{font-size:15px}
+.res .low{--c:#b04a00}.res .mid{--c:#22609c}.res .high{--c:#127a41}.res .full{--c:linear-gradient(160deg,#ffe9a3,#f2bf3c 45%,#d99a17);--t:#2a1b00}
+.res .full::after{content:'';position:absolute;inset:-20% -60%;background:linear-gradient(105deg,#fff0 42%,#fffc 50%,#fff0 58%);transform:translateX(70%);animation:shine 1s .25s ease-in-out both}@keyframes shine{from{transform:translateX(-70%)}}@media(prefers-reduced-motion:reduce){.res .full::after{display:none}}
+.score-card .say{font-size:17px;line-height:1.4}.score-card .say:empty{display:none}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.acts .btn{min-height:50px;padding:0 18px;font-size:16px;font-weight:600}.acts .first{background:var(--on);color:var(--onf)}.acts .last{margin-left:auto}
+@media(max-height:560px){.score-card{padding:16px 20px}.res{margin:12px 0}.res b{font-size:54px;margin:4px 0}.acts{margin-top:12px}}
 /* the start: two seats at one piano. Lying down as on the bench (Secondo left, Primo right), upright as in the score (Primo above). */
 .start{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr) auto;column-gap:24px;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .start>.hd{padding:26px 32px 20px;display:flex;align-items:end;gap:8px 28px}.start h1{font-size:38px;line-height:1.1;letter-spacing:-.022em;white-space:normal}.start .hd p{color:var(--dim);font-size:16px;margin-top:5px}.start .hd .q{margin-left:auto;color:var(--ink);font-size:22px;line-height:1.2;text-align:right}
@@ -222,7 +233,7 @@ const T={on:false,pos:0,time:0,count:0,shown:[],rep:1,timer:0,iEv:0,q:[]},ST=.25
 const lo=()=>S.loop?S.a:0,hi=()=>S.loop?S.b:N*LEN;
 const count=(bars,at)=>bars?bars*LEN+at%LEN:0; // starting mid-measure: whole bars first, then the beats leading up to the start
 const seek=t=>{T.pos=t;T.iEv=EV.findIndex(e=>e.t>=t-1e-6);if(T.iEv<0)T.iEv=EV.length};
-function play(){if(!ready||CK?.state=='opening')return;clearMarks();audio();stopSample();T.on=true;clearTimeout(T.timer);if(S.loop&&(T.pos<lo()||T.pos>=hi()))seek(lo());else if(T.pos>=N*LEN)seek(0);else seek(T.from===T.pos?T.pos:Math.max(lo(),Math.floor(T.pos/LEN+1e-6)*LEN));T.from=null;G.cur.classList.remove('away');
+function play(){if(!ready||CK?.state=='opening')return;closeCard();clearMarks();audio();stopSample();T.on=true;clearTimeout(T.timer);if(S.loop&&(T.pos<lo()||T.pos>=hi()))seek(lo());else if(T.pos>=N*LEN)seek(0);else seek(T.from===T.pos?T.pos:Math.max(lo(),Math.floor(T.pos/LEN+1e-6)*LEN));T.from=null;G.cur.classList.remove('away');
  T.rep=1;T.q=[];T.time=ac.currentTime+.12;T.count=T.total=count(S.countIn,T.pos);tick();raf();wake(true);ui()}
 function stop(){T.on=false;if(T.check)endCheck();showCount(0);clearTimeout(T.timer);live.forEach(s=>{try{s.stop()}catch(e){}});live.clear();T.q=[];wake(false);ui();paint(T.view??T.pos,-1);leadIn()}
 const home=()=>{if(plan())return plan().ws;const la=mOf(S.a),k=loopK(),n=viewN();return la>1&&(k<n||(k>n&&n>2))?la-1:la}; // show the measure before the loop when that hides neither end
@@ -243,12 +254,12 @@ function step(){const spq=60/S.bpm/BEAT,dt=ST*spq;
  while(T.iEv<EV.length&&EV[T.iEv].t<T.pos+ST-1e-6){const e=EV[T.iEv++];if(e.t<T.pos-1e-6)continue;const cut=hi()-e.t;
   if(!T.check&&!S.off.includes(e.k))perform(e,T.time+(e.t-T.pos)*spq,spq,cut<e.d?(m,w,d,v,p)=>note(m,w,Math.min(d,cut*spq),v,p):note)}
  T.q.push({time:T.time,pos:T.pos,dt,rep:T.rep});T.pos+=ST;T.time+=dt}
-/* The beat number over the score, only in the count-in before a repeat of a loop. It counts as the measure does: a loop from beat 3 ends its count on 2. */
+/* The beat number over the score, in every count-in: at the start, before a repeat and in Test Me. It counts as the measure does: a loop from beat 3 ends its count on 2. */
 const big=document.createElement('div');big.className='big1';big.id='big';big.hidden=true;big.setAttribute('aria-hidden','true');$('score').append(big);let bigN=0;
 function showCount(n){if(n==bigN)return;bigN=n;big.hidden=!n;big.textContent=n||'';if(n&&!calm.matches)big.animate([{transform:'scale(1.12)'},{transform:'none'}],{duration:180,easing:'ease-out'})}
 let rafOn=false;function raf(){if(rafOn)return;rafOn=true;const fr=()=>{if(!T.on){rafOn=false;return}
   const now=ac.currentTime-(ac.outputLatency||ac.baseLatency||0);while(T.q.length>1&&T.q[1].time<=now)T.q.shift();const s=T.q[0];
-  if(s&&!s.end&&s.time<=now){const f=clamp((now-s.time)/s.dt,0,1);showCount(s.c!=null&&(T.check||S.loop&&s.rep>1)?Math.floor((s.c+1e-6)/BEAT)%BPB+1:0);if(s.c!=null)paint(s.pos,Math.floor((s.c+1e-6)/BEAT)%BPB,true);else{const x=s.pos+f*ST;T.rs=s.rep;paint(x,Math.floor((s.pos%LEN+1e-6)/BEAT))}}
+  if(s&&!s.end&&s.time<=now){const f=clamp((now-s.time)/s.dt,0,1);showCount(s.c!=null?Math.floor((s.c+1e-6)/BEAT)%BPB+1:0);if(s.c!=null)paint(s.pos,Math.floor((s.c+1e-6)/BEAT)%BPB,true);else{const x=s.pos+f*ST;T.rs=s.rep;paint(x,Math.floor((s.pos%LEN+1e-6)/BEAT))}}
   requestAnimationFrame(fr)};requestAnimationFrame(fr)}
 let lock;async function wake(on){try{if(on)lock=await navigator.wakeLock.request('screen');else if(lock){lock.release();lock=null}}catch(e){}}
 function jump(t){const was=T.on&&!T.check;if(T.check)stop();if(was)stop();seek(t);T.view=t;G.free=false;G.cur?.classList.remove('away');if(was)play();else paint(t,-1)}
@@ -543,7 +554,7 @@ addEventListener('resize',()=>{if(S.me)paint(T.view||0,G.pb,G.pc)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&T.on)stop0()});
 document.addEventListener('pointerdown',()=>{if(ac&&ac.state!='running')ac.resume()},true);
 document.addEventListener('gesturestart',e=>e.preventDefault());
-addEventListener('keydown',e=>{if(e.code=='Space'&&S.me&&e.target.tagName!='BUTTON'){e.preventDefault();$('play').click()}});
+addEventListener('keydown',e=>{if($('card')){if(e.key=='Escape')closeCard();return}if(e.code=='Space'&&S.me&&e.target.tagName!='BUTTON'){e.preventDefault();$('play').click()}});
 layout();ui();
 /* offline render of any passage, for checking the sound */
 const jam=async(id,bars,bpm,piano)=>{await loading;const o=S.rhythm;S.rhythm=id;const spq=60/bpm,c=new OfflineAudioContext(2,Math.ceil((bars*4*spq+1.5)*48000),48000),g=graph(c);g.br.gain.value=curveV(70)*.95;groove(0,bars*4,.1,spq,1,c,g.br);S.rhythm=o;
@@ -551,7 +562,7 @@ const jam=async(id,bars,bpm,piano)=>{await loading;const o=S.rhythm;S.rhythm=id;
 const render=async(a,b,bpm,only)=>{await loading;const spq=60/bpm/BEAT,c=new OfflineAudioContext(2,Math.ceil(((b-a+1)*LEN*spq+2.5)*48000),48000),g=graph(c);EV.filter(e=>e.t>=(a-1)*LEN&&e.t<b*LEN&&(!only||e.p==only)).forEach(e=>perform(e,.1+(e.t-(a-1)*LEN)*spq,spq,(m,w,d,v,p)=>note(m,w,d,v,p,c,g.bp[p])));return c.startRendering()};
 %%SPEED%%
 new ResizeObserver(()=>{if(G.V){if(G.stack)lay();else{const v=G.V;G.V=null;setView(v.x,G.w0??v.w)};if(G.lx)focus()}}).observe($('score'));
-window.duet={check,CK:()=>CK,roundTrip,clearMarks,SK,setLoop,go:t=>jump(t),at:(t,end)=>{const m=G.win.getScreenCTM(),q=spot(bx(t),end);return q&&[m.e+q.x*m.a,m.f+(G.staff[1][0]+q.y)*m.d,m.f+(G.ry+q.y)*m.d]},wholeLoop:()=>{if(G.stack)return !!(spot(bx(S.a))&&spot(bx(S.b),1));const v=G.to||G.V;return bx(S.a)>=v.x-40&&bx(S.b)<=v.x+v.w+40},bx:t=>bx(t),show:b=>windowAt(Math.max(1,mOf(b)-1),viewN(),0),jam,drums,RHYTHMS,fallback:()=>fallback,playable:()=>ready,render,clips,loading,S,T,G,EV,log,level,xAt,D};
+window.duet={check,showCard,CK:()=>CK,roundTrip,clearMarks,SK,setLoop,go:t=>jump(t),at:(t,end)=>{const m=G.win.getScreenCTM(),q=spot(bx(t),end);return q&&[m.e+q.x*m.a,m.f+(G.staff[1][0]+q.y)*m.d,m.f+(G.ry+q.y)*m.d]},wholeLoop:()=>{if(G.stack)return !!(spot(bx(S.a))&&spot(bx(S.b),1));const v=G.to||G.V;return bx(S.a)>=v.x-40&&bx(S.b)<=v.x+v.w+40},bx:t=>bx(t),show:b=>windowAt(Math.max(1,mOf(b)-1),viewN(),0),jam,drums,RHYTHMS,fallback:()=>fallback,playable:()=>ready,render,clips,loading,S,T,G,EV,log,level,xAt,D};
 }
 </script>
 %%PIANO%%

@@ -70,8 +70,8 @@ Verovio, adds sound) → `dist/index.html`.
 - Dragging is smooth, with no snapping until release. Adjusting an end must never lose the loop or move the other end.
 - Loops may start and stop in mid-measure, and the count-in follows.
 - The whole loop is always visible: zoom out or stack rows. Dragging past the page edge zooms out at once, mouse included.
-- In the count-in before each repeat of a loop, a large see-through beat number counts over the score. Not before the
-  first time through, and never with Loop off. It follows the "Count-in before each repeat" switch under Sound.
+- In **every** count-in a large see-through beat number counts over the score: at the start, before each repeat and in Test Me (the user asked for it
+  everywhere). Before repeats it follows the "Count-in before each repeat" switch under Sound.
 - Loops are set only on the score, by dragging, and with the Loop button. The user had the plus and minus controls for start and end,
   the speed trainer and the trouble spots removed, to give the score more room. (`spot:` lines in `score.txt` are now unused.)
 - Loop on with nothing chosen gives 2 measures from the current one.

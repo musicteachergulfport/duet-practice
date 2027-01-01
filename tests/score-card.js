@@ -1,0 +1,11 @@
+// The score card by itself: colours and words by result, gold for 100 only, everything fits, buttons work.
+const {open,ok,O}=require('./lib.js');(async()=>{await Promise.all([['L',1180,820,'P'],['P',820,1180,'S'],['low',1133,560,'P']].map(async([n,w,h,me])=>{const[b,p]=await open(me,w,h),R={a:0,b:16,bpm:80,notes:100,timing:100,right:40,of:40,stray:0,unsure:0,beat:40,say:''};
+ const show=(r,z)=>p.evaluate(([r,z])=>duet.showCard(r,z),[{...R,...r},z||null]),tiles=()=>p.evaluate(()=>[...document.querySelectorAll('.res>div')].map(e=>e.className+' '+e.querySelector('strong').textContent).join());
+ const fits=()=>p.evaluate(()=>{const k=document.querySelector('.score-card'),q=k.getBoundingClientRect();return q.top>=0&&q.bottom<=innerHeight&&q.left>=0&&q.right<=innerWidth&&[...k.querySelectorAll('button,h2,h3,b,strong,span,p')].every(e=>e.scrollWidth<=e.clientWidth+1||getComputedStyle(e).display=='inline')});const bad=[];
+ const worst={notes:92,timing:71,right:36,of:38,stray:1,unsure:2,beat:26,say:'Late in measures 2-3, 6 and 9. Look again at measures 2-3 and 7.'};
+ for(const[f,r,z]of[['full',{}],['mixed',worst,[4,12]],['low',{notes:42,timing:88,right:17,beat:15,say:'Look again at measure 2.'},[4,8]]]){await show(r,z);await p.waitForTimeout(1400);if(!await fits())bad.push(f);await p.screenshot({path:O+`card-${n}-${f}.png`})}ok(n+' card fits',!bad.length,bad);
+ if(n=='L'){const g=[];for(const[a,t]of[[100,99],[90,89],[70,69]]){await show({notes:a,timing:t});g.push(await tiles())}ok('gold for 100 only, then green, blue, orange',g.join('|')=='full Perfect,high Strong|high Strong,mid Getting there|mid Getting there,low Keep practicing',g.join('|'));
+  await show({right:0,timing:null,notes:0});ok('no right notes: no timing figure',/–/.test(await p.innerText('.res')));
+  await show(worst,[4,12]);await p.click('#card >> text=Loop 2-3');ok('the card can loop the weak place',await p.evaluate(()=>duet.S.loop&&duet.S.a==4&&duet.S.b==12&&!document.getElementById('card')));
+  await show({});await p.keyboard.press('Escape');const c1=await p.locator('#card').count();await show({});await p.mouse.click(5,5);ok('Escape or a tap beside it closes it',!c1&&!await p.locator('#card').count())}
+ await b.close()}))})().catch(e=>{console.log('FAIL',e.message);process.exit(1)})

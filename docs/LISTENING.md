@@ -13,6 +13,9 @@ kept after a run, with a Share recording button, so that the teacher can send ta
 - Marks while playing: green right, green with an arrow early or late, orange ring missed, orange cross wrong key, no mark = not sure.
   The app must not call a note wrong on a guess.
 - Best recognition matters more than keeping the sound on the iPad, but at present nothing leaves it unless the user shares a recording.
+- After a run a **score card** opens over the score: percentage of notes correct and of timing correct, each in its colour with a word: orange under 70, blue from
+  70, green from 90, and solid gold for 100 only. Gold is used for nothing else. Notes = right / (right + missed + keys that belong to no note); a wrong key in place of a missed note is one mistake. Notes the app is not
+  sure of are left out and mentioned. Timing = right notes without an arrow / right notes. Rounded down. No card when no piano was heard. Code: `showCard`, `GRADE`.
 - Not judged: fingering, pedal, note lengths, loud and soft. Waiting for the right note ("wait mode") may come later.
 
 ## How it works
