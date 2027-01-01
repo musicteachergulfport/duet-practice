@@ -11,8 +11,7 @@ Read `CLAUDE.md`, `docs/BUILDING.md` and, for listening, `docs/LISTENING.md` fir
 - Start page: two full-screen pictures. Secondo left and Primo right as on the bench; upright, Primo above Secondo.
 - Bottom bar without boxes; choices are words with a brass line; rhythm names without tiles.
 - Also fixed: loop handles and measure numbers were cut off at the top edge, and music beside a loop was only partly blurred.
-- Optional, not included: a map of the whole piece in place of the slider. `git apply docs/piece-map.patch`, then build. It goes against the
-  recorded decision for a plain slider, and the "one slim menu bar" check in `tests/play-view.js` guards that, so it needs the teacher's yes.
+- A map of the whole piece in place of the slider was tried and turned down by the teacher. Keep the plain slider.
 
 ## Checks on the new look
 - Full run, without `tests/listen.js`: 261 passed, 3 failed.
@@ -24,10 +23,9 @@ Read `CLAUDE.md`, `docs/BUILDING.md` and, for listening, `docs/LISTENING.md` fir
 - Not tried on the iPad.
 
 ## Waiting for the teacher
-1. The optional map of the piece in place of the slider: yes or no?
-2. A new screenshot of the `#fps` speed test on the iPad. The last one (app 48 frames a second, longest pause 73 ms) was before the scrolling
+1. A new screenshot of the `#fps` speed test on the iPad. The last one (app 48 frames a second, longest pause 73 ms) was before the scrolling
    was rebuilt. For 120: Settings > Apps > Safari > Advanced > Feature Flags, switch off "Prefer Page Rendering Updates near 60fps".
-3. When a student plays a passage with several mistakes, what should they fix first? The answer was meant for a teaching skill.
+2. When a student plays a passage with several mistakes, what should they fix first? The answer was meant for a teaching skill.
 
 ## Still open
 - The list "Still open, from a design review" in `docs/BUILDING.md`.

@@ -122,7 +122,7 @@ Verovio, adds sound) → `dist/index.html`.
 5. With Metronome selected, the Rhythm panel should show only click volume and accent.
 6. Add a Home Screen icon.
 
-Decided against: blue and berry part colours, a headline font. Parked: progress and rewards, phone and Chromebook
+Decided against: blue and berry part colours, a headline font, a map of the whole piece in place of the slider. Parked: progress and rewards, phone and Chromebook
 layouts, keyboard shortcuts.
 
 ## Test Me
