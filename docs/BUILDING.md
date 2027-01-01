@@ -14,7 +14,7 @@ portrait) and on PCs (mouse), online or offline.
 ## The everyday loop
 1. Edit `player/template.html` (nearly all of the player: styles, markup and code in one file).
 2. Build: `python3 tools/build_player.py scores/kozeluh-sonata-1 dist/index.html` (needs `pip install verovio`).
-3. Test: `tests/run.sh` (about 6 minutes), or `tests/run.sh quick`, or name single tests: `tests/run.sh hands`.
+3. Test: `tests/run.sh` (about 4 minutes), or name single tests: `tests/run.sh hands`. Each check should guard something a student would notice; do not repeat it at every screen size unless the size matters.
    Needs Node with Playwright and Chromium. Screenshots and logs land in `tests/out/`.
 4. Look: `node tests/screenshots.js`, then open `tests/out/k1.png` to `k4.png`. Always look before showing or uploading.
 5. Upload: `tools/deploy.sh "What changed"`. It commits, pushes `main` and `gh-pages`, and waits until the live
@@ -144,6 +144,6 @@ on the user's piano, results and open questions, is in **`docs/LISTENING.md`**. 
 - After uploading, compare the live page with the build before saying it is live. An upload has failed silently once.
 - `.gitignore` leaves out photos and review PDFs on purpose: they show the printed score. `start-?.jpg` is the exception.
 - Keep personal details such as email addresses out of the repository; it is public.
-- `controls` "settings remembered" fails now and then, also on old versions. The setting itself survived 24 of 24 reloads when tried apart
-  from that test, so it is the test; it still needs fixing.
+- A test that reloads the page must open it from a web address (`open(…, web)` in `tests/lib.js`): Chromium often forgets what a local file has saved.
+  This made "settings remembered" fail now and then. The app was never at fault.
 - In the tests, hold-at-the-edge drags may reach one beat further, because the music keeps gliding while held.

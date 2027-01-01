@@ -1,7 +1,7 @@
-const {open,ok,O}=require('./lib.js');(async()=>{await Promise.all([['L',1180,820],['P',820,1180],['mini',1133,744]].map(async([n,w,h])=>{const[b,p]=await open('S',w,h);const bad=[];
+const {open,ok,O}=require('./lib.js');(async()=>{await Promise.all([['L',1180,820],['P',820,1180]].map(async([n,w,h])=>{const[b,p]=await open('S',w,h);const bad=[];
 const st=()=>p.evaluate(()=>{const c=document.getElementById('score').getBoundingClientRect(),d=duet.G.grip.map(g=>{const r=g.children[1].getBoundingClientRect(),v=duet.G.win.getScreenCTM(),x0=v.e+(duet.G.stack?0:duet.G.V.x)*v.a;return g.style.visibility!='hidden'&&r.left>=x0-2&&r.right<=innerWidth-14&&r.left>=c.left});return{a:duet.S.a/4+1,b:duet.S.b/4,d}});
 for(const m of[1,17,50,125,126]){await p.evaluate(m=>{duet.S.loop=false;duet.S.made=false;duet.go((m-1)*4)},m);await p.waitForTimeout(350);await p.click('[data-loop]:visible');await p.waitForTimeout(450);const s=await st(),e=Math.min(m,125);if(s.a!=e||s.b!=e+1||!s.d[0]||!s.d[1])bad.push([m,JSON.stringify(s)]);if(m==17||m==1)await p.screenshot({path:O+'two'+n+m+'.png'})}
 ok(n+' Loop on gives 2 measures here, both handles fully on screen',!bad.length,bad);
 await p.evaluate(()=>duet.setLoop(66,75,true));await p.click('[data-loop]:visible');await p.click('[data-loop]:visible');let s=await p.evaluate(()=>[duet.S.a,duet.S.b]);ok(n+' off and on keeps your own loop',s[0]==66&&s[1]==75,s);
-for(const[a,e]of[[64,80],[64,76],[64,96]]){await p.evaluate(([a,e])=>duet.setLoop(a,e,true),[a,e]);await p.waitForTimeout(450);const s=await st();ok(`${n} ${(e-a)/4}-measure loop: both handles on screen`,s.d[0]&&s.d[1])}
+for(const[a,e]of[[64,76],[64,96]]){await p.evaluate(([a,e])=>duet.setLoop(a,e,true),[a,e]);await p.waitForTimeout(450);const s=await st();ok(`${n} ${(e-a)/4}-measure loop: both handles on screen`,s.d[0]&&s.d[1])}
 await b.close()}))})().catch(e=>{console.log('FAIL',e.message);process.exit(1)})

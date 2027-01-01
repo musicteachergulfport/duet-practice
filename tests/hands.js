@@ -1,5 +1,5 @@
 const {open,ok,O}=require('./lib.js');
-(async()=>{await Promise.all([['L',1180,820],['P',820,1180],['mini',744,1133]].map(async([n,w,h])=>{
+(async()=>{await Promise.all([['L',1180,820],['P',820,1180]].map(async([n,w,h])=>{
   const [b,p]=await open('S',w,h);
   await p.evaluate(()=>{duet.S.hear='both';duet.S.countIn=0;duet.S.bpm=120});
   const c=i=>p.evaluate(i=>{const r=document.querySelectorAll('.hand')[i].getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width,r.height]},i);

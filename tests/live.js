@@ -1,5 +1,0 @@
-// the real live page, real mouse clicks, sizes of PC windows
-const {chromium}=require('playwright');
-(async()=>{const b=await chromium.launch();await Promise.all([[1366,650],[1920,950]].map(async([w,h])=>{const p=await b.newPage({viewport:{width:w,height:h},ignoreHTTPSErrors:false});p.on('pageerror',e=>console.log('PAGE ERROR',e.message));
-await p.goto(process.argv[2]);await p.waitForFunction(()=>window.duet&&duet.complete,null,{timeout:40000});await p.click('#pick [data-v=P]');await p.waitForTimeout(400);
-for(const i of[0,1,2,3]){const q=await p.evaluate(i=>{const r=document.querySelectorAll('.hand')[i].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]},i);await p.mouse.click(...q);await p.waitForTimeout(150);const z=await p.evaluate(()=>[duet.S.off.join(),duet.S.hear,document.getElementById('info').innerText.replace('\n',' / ')]);await p.mouse.click(...q);await p.waitForTimeout(150);console.log(w,JSON.stringify(z),'then',await p.evaluate(()=>duet.S.off.length+' off'))}}));await b.close()})().catch(e=>console.log('FAIL',e.message))

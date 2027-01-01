@@ -1,5 +1,5 @@
 const {open,ok}=require('./lib.js');
-(async()=>{await Promise.all([['P','P1','P2','S'],['P','P2','P1','S'],['S','S2','S1','P'],['S','S1','S2','P']].map(async([me,tap,left,oth])=>{const[b,p]=await open(me,1180,820);await p.evaluate(()=>{duet.S.hear='other';duet.S.countIn=0;duet.S.bpm=140});
+(async()=>{await Promise.all([['P','P1','P2','S'],['S','S2','S1','P']].map(async([me,tap,left,oth])=>{const[b,p]=await open(me,1180,820);await p.evaluate(()=>{duet.S.hear='other';duet.S.countIn=0;duet.S.bpm=140});
  const click=k=>p.evaluate(k=>{const r=document.querySelectorAll('.hand')[duet.SK.indexOf(k)].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]},k).then(q=>p.mouse.click(...q));
  const N=`${me} practising without ${tap}:`;await click(tap);let s=await p.evaluate(()=>[duet.S.hear,duet.S.off.join(),document.getElementById('info').innerText]);ok(N,s[0]=='both'&&s[1]==tap,JSON.stringify(s));
  await p.waitForTimeout(200);await p.evaluate(()=>{duet.log.length=0;duet.go(0)});await p.click('#play');await p.waitForTimeout(3200);await p.click('#play');

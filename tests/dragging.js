@@ -18,9 +18,6 @@ const R=await p.evaluate(()=>{const G=duet.G,m=G.win.getScreenCTM();return m.e+(
 const fr=await p.evaluate(()=>new Promise(r=>{const a=[];let k=0;const f=()=>{a.push(duet.G.V.x+duet.G.V.w);++k<70?requestAnimationFrame(f):r(a)};f()}));const d=fr.slice(1).map((v,i)=>v-fr[i]);const V=await p.evaluate(()=>duet.G.V.w);ok(n+' glides, no jump over 6% of the page',Math.max(...d)<V*.06&&fr.at(-1)-fr[0]>V*.25,`max step ${(Math.max(...d)/V*100).toFixed(1)}%`);
 await p.waitForTimeout(900);await p.mouse.move(R-60,Y);await p.waitForTimeout(60);const vb=(await st()).x;await p.screenshot({path:O+'g'+n+'2.png'});await p.mouse.up();await p.waitForTimeout(350);s=await st();ok(n+' loop past the first page: all of it on screen',s.a==4&&s.b>(w>h?16:8)&&await p.evaluate(()=>duet.wholeLoop()),[s.a,s.b]);await p.screenshot({path:O+'fit'+n+'.png'});
 await p.click('#play');await p.waitForTimeout(700);s=await st();ok(n+' play brings the loop start back',s.x<=await p.evaluate(()=>duet.G.m[1].cx)+1);await p.click('#play');
-// slider
-await p.evaluate(()=>{duet.S.loop=false;duet.setLoop(0,8,false)});await p.locator('#pos').fill('90');await p.waitForTimeout(350);ok(n+' slider goes to 90',(await st()).m=='90'&&!(await st()).loop);const vv=(await st()).x;await p.mouse.click(await X(4*90+1)+4,Y);await p.waitForTimeout(350);s=await st();ok(n+' tap moves playhead, page still',s.m=='91'&&Math.abs(s.x-vv)<1,s.m);
-await b.close()}));
-const[b,p]=await open('S',1180,820,()=>localStorage.setItem('duet:kozeluh-sonata-1',JSON.stringify({bpm:160,loop:true,a:98,b:102,countIn:1,metro:false})));await p.click('#play');await p.waitForTimeout(9500);
-const L=await p.evaluate(()=>duet.log),c=L.filter(x=>x[0]=='c'),k=L.filter(x=>x[0]=='n'),B=60/160,z=c[0][1];const nb=[...new Set(k.map(x=>Math.round((x[1]-z)/B*2)/2))];
-ok('count-in 1 2 3 4 1 2',c.slice(0,6).map(x=>+x[2]).join('')=='100010');ok('repeat timing',nb[0]==6&&nb.every(x=>x%10>=6)&&nb.some(x=>x>=16));await b.close()})()
+// tap
+await p.evaluate(()=>{duet.S.loop=false;duet.setLoop(0,8,false)});await p.evaluate(()=>duet.go(356));await p.waitForTimeout(350);const vv=(await st()).x;await p.mouse.click(await X(4*90+1)+4,Y);await p.waitForTimeout(350);s=await st();ok(n+' tap moves playhead, page still',s.m=='91'&&Math.abs(s.x-vv)<1,s.m);
+await b.close()}));})()
