@@ -1,0 +1,43 @@
+--- a/player/template.html
++++ b/player/template.html
+@@ -20,7 +20,8 @@
+ .seg{display:flex;flex:none}.seg button{color:var(--dim);border-radius:6px;position:relative}
+ .seg [aria-pressed=true]{color:var(--brass);font-weight:600}.seg [aria-pressed=true]::after{content:'';position:absolute;left:12px;right:12px;bottom:5px;height:2px;border-radius:1px;background:var(--brass)}
+ /* the menu bar: title, place in the piece, what you hear, who plays, loop */
+-.top{gap:14px}.top h1{flex:none}.top .sl{min-width:110px}.top .k{margin-right:-16px}.top button{min-height:42px;padding:0 10px;font-size:15px}.top .seg [aria-pressed=true]::after{left:10px;right:10px}.top .sq{width:34px;padding:0;font-size:22px;background:none;color:var(--dim)}.top input{height:42px}.place{flex:1;display:flex;align-items:center;gap:6px}.loopb{width:86px;flex:none;font-weight:600}
++.top{gap:14px}.top h1{flex:none}.top .sl{min-width:110px}.top .k{margin-right:-16px}.top button{min-height:42px;padding:0 10px;font-size:15px}.top .seg [aria-pressed=true]::after{left:10px;right:10px}.top .sq{width:34px;padding:0;font-size:22px;background:none;color:var(--dim)}/* the whole piece at a glance, drawn from its notes: drag along it to move */
++.place{flex:1;display:flex;align-items:center;gap:2px}#map{position:absolute;left:3px;top:0;width:calc(100% - 6px);height:42px;pointer-events:none}#pos{height:42px}#pos::-webkit-slider-runnable-track{height:42px;background:none}#pos::-webkit-slider-thumb{width:6px;height:42px;margin:0;border-radius:3px;background:var(--brass);box-shadow:0 0 0 2px var(--bg)}#pos::-moz-range-track{background:none}.loopb{width:86px;flex:none;font-weight:600}
+ /* while playing: only the score, measure number, tempo, metronome and Pause */
+ .playing .top,.playing .only-port,.playing .panel,.playing .hint{display:none}.playing .tabs{visibility:hidden}
+ .stage{touch-action:none}.score>svg{touch-action:none}
+@@ -85,7 +86,7 @@
+ @media(orientation:landscape) and (max-height:760px){.app{gap:8px}.f{min-height:46px}.play,.back{min-height:64px}}
+ </style></head><body>
+ <div class="app" id="app">
+- <div class="row top"><h1 id="ttl"></h1><div class="place"><button class="btn sq" id="prev" aria-label="Previous measure">‹</button><div class="sl"><input type="range" id="pos" min="1" value="1" step="1" aria-label="Place in the piece, by measure"></div><button class="btn sq" id="next" aria-label="Next measure">›</button></div><span class="k only-land">Hear</span><div class="seg only-land" data-set="hear"></div><span class="k only-land">I play</span><div class="seg part" data-set="me"></div><button class="btn loopb" data-loop></button></div>
++ <div class="row top"><h1 id="ttl"></h1><div class="place"><button class="btn sq" id="prev" aria-label="Previous measure">‹</button><div class="sl"><canvas id="map"></canvas><input type="range" id="pos" min="1" value="1" step="1" aria-label="Place in the piece, by measure"></div><button class="btn sq" id="next" aria-label="Next measure">›</button></div><span class="k only-land">Hear</span><div class="seg only-land" data-set="hear"></div><span class="k only-land">I play</span><div class="seg part" data-set="me"></div><button class="btn loopb" data-loop></button></div>
+  <div class="stage" id="stage">
+   <div class="count"><div class="m"><span id="mlab">Measure</span> <b id="mnum">1</b></div><div class="info" id="info"></div></div>
+   <div class="score" id="score"></div>
+@@ -464,6 +465,12 @@
+   label,press(e){const k=label(e);if(k)setHand(k);return !!k},
+   tap(g){const k=hand(g.e);if(k){setHand(k);return}const s=(mOf(Math.min(g.t,N*LEN-1e-3))-1)*LEN;jump(S.loop&&g.t>=S.a&&g.t<S.b?Math.max(S.a,s):s)}})}
+ /* ---------- interface ---------- */
++/* The map: a column for every measure, from its lowest to its highest note, my part bright, a muted hand left out, the loop in red. */
++let mapK;function map(){const c=$('map'),W=c.clientWidth,H=c.clientHeight,d=devicePixelRatio||1,key=[W,H,d,S.me,S.off,S.loop&&[S.a,S.b]].join('|');if(!W||!S.me||key==mapK)return;mapK=key;c.width=W*d;c.height=H*d;const g=c.getContext('2d'),ms=EV.flatMap(e=>e.ns),lo=Math.min(...ms),hi=Math.max(...ms),Y=m=>4+(hi-m)/(hi-lo)*(H-8),X=i=>Math.round(i/N*W*d)/d,gap=W/N>2?1/d+.3:0,span=new Map;g.scale(d,d);
++ for(const e of EV)if(!S.off.includes(e.k)&&e.ns.length){const k=e.p+'/'+Math.floor(e.t/LEN),q=span.get(k)||[1e9,-1e9];span.set(k,[Math.min(q[0],...e.ns),Math.max(q[1],...e.ns)])}
++ if(S.loop){const x=S.a/N/LEN*W;g.fillStyle='#b5122e';g.beginPath();g.roundRect(x-1,0,Math.max(5,(S.b-S.a)/N/LEN*W+1),H,2);g.fill()}
++ for(const mine of[false,true])for(const[k,[a,b]]of span){const[p,i]=k.split('/');if((p==S.me)!=mine)continue;const x=X(+i);g.fillStyle=mine?'#f6f0e2':S.loop&&i*LEN>=S.a-1e-6&&i*LEN<S.b?'#e58c9b':'#75675a';g.fillRect(x,Y(b)-1,Math.max(1,X(+i+1)-x-gap),Y(a)-Y(b)+2)}}
++new ResizeObserver(()=>map()).observe($('map'));
+ const who=D.composer.replace(/\s*\(.*/,'').split(' ').pop();$('ttl').innerHTML='<b></b> <span></span>';$('ttl').firstChild.textContent=who;$('ttl').lastChild.textContent=D.title;$('st').textContent=who+', '+D.title;$('ss').textContent=D.composer+', '+N+' measures';
+ $('pos').max=N;$('pos').oninput=e=>jump((e.target.value-1)*LEN);
+ function setLoop(a,b,on){S.a=a;S.b=b;if(on)S.loop=true;S.made=S.loop;T.rep=1;ui();jump(a);if(S.loop&&T.on!==true)fit()}
+@@ -497,7 +504,7 @@
+  $('fv').classList.toggle('mute',S.hear=='mine');$('fg').classList.toggle('mute',S.hear=='other');
+  $('bpm').textContent=S.bpm;$('goal').style.left=`calc(14px + (100% - 28px)*${(GOAL-LO)/(HIGH-LO)})`;$('goal').firstChild.textContent='goal '+GOAL;
+  $$('[data-loop]').forEach(b=>{b.classList.toggle('on',S.loop);b.textContent=S.loop?'Loop on':'Loop off';b.setAttribute('aria-pressed',S.loop)});
+- $('metro').innerHTML=(rhythm()?.name||'Metronome')+` <small>${S.metro?'on':'off'}</small>`;$('metro').classList.toggle('on',S.metro);$('metro').setAttribute('aria-pressed',S.metro);
++ $('metro').innerHTML=(rhythm()?.name||'Metronome')+` <small>${S.metro?'on':'off'}</small>`;map();$('metro').classList.toggle('on',S.metro);$('metro').setAttribute('aria-pressed',S.metro);
+  $$('[data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab==tab);b.setAttribute('aria-expanded',b.dataset.tab==tab)});$('p-test').hidden=tab!='test';$('p-sound').hidden=tab!='sound';$('p-rhythm').hidden=tab!='rhythm';drawRhythm();
+  $('play').innerHTML=!ready?'Loading':T.on?'<svg width="18" height="22"><path d="M0 0h6v22H0zM12 0h6v22h-6z"/></svg>Pause':'<svg width="20" height="22"><path d="M1 0v22l19-11z"/></svg>Play';
+  if(G.m&&!draft)drawLoop(S.a,S.b,S.loop);
